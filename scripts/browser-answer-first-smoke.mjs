@@ -1,3 +1,4 @@
+import {setLocalReviewedClock} from '../tests/helpers/browser-reviewed-clock.mjs';
 import fs from 'node:fs';import http from 'node:http';import path from 'node:path';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
 import {answerFirstCases} from '../tests/answer-first-services.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
@@ -7,7 +8,7 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});let p
 try{for(const width of [390,1365]){
  const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
  // Never replace the asynchronous official monitor, especially in Production.
- await page.goto(url,{waitUntil:'networkidle'});
+ await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'networkidle'});
  const body=()=>page.locator('#out .body').textContent();
  const ask=async q=>{await page.locator('#homeBtn').click();await page.locator('#q').fill(q);await page.locator('#q').press('Enter');await page.locator('#out .body').waitFor();return body();};
  for(const [q,...checks]of answerFirstCases){const text=await ask(q);for(const pattern of checks)assert.match(text,pattern,q+' at '+width);assert.doesNotMatch(text,/ให้เปิดประกาศ|ให้ดู.*หลักเกณฑ์/);assert.ok(await page.locator('#out .sources a').count());pass++;}

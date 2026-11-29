@@ -1,3 +1,4 @@
+import {setLocalReviewedClock} from '../tests/helpers/browser-reviewed-clock.mjs';
 // Public synthetic questions only. Physical UI entry, desktop/mobile, real monitor
 // plus separately labelled slow/failed/changed-monitor fixtures on a local server.
 import fs from 'node:fs';
@@ -25,7 +26,7 @@ const cases=[
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),results=[];
 const record=async(page,width,id,fn)=>{const row={width,id,status:'PASS'};try{await fn(row);}catch(e){row.status='FAIL';row.error=e.message;}await page.screenshot({path:path.join(evidence,`${width}-${id}.png`),fullPage:true});results.push(row);console.log('SHARE_LOAN_UI',JSON.stringify(row));};
 try{for(const width of [390,1365]){
- const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto(url,{waitUntil:'networkidle'});
+ const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'networkidle'});
  const ask=async q=>{await page.locator('#homeBtn').click();await page.locator('#q').fill(q);await page.locator('#q').press('Enter');return page.locator('#out .body').innerText();};
  await record(page,width,'SC11-menu',async row=>{await ask('เงินกู้มีกี่แบบ');const button=page.locator('#out .follow button').getByText('กู้ไม่เกินทุนเรือนหุ้น',{exact:true});assert.equal(await button.count(),1);await button.click();row.answer=await page.locator('#out .body').innerText();assert.match(row.answer,/90%/);assert.equal(await page.locator('#out .follow button').getByText('กู้ทุนเรือนหุ้นต้องใช้เอกสารอะไร',{exact:true}).count(),1);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'No horizontal overflow');});
  for(const [id,q,re]of cases)await record(page,width,id,async row=>{row.question=q;row.answer=await ask(q);assert.match(row.answer,re);assert.doesNotMatch(row.answer,/2,000,000|undefined|NaN|อนุมัติแล้ว/);if(id==='SC01'){const geometry=await page.locator('#out .reading-current').evaluate(e=>{const body=e.querySelector('.body'),follow=e.querySelector('.follow'),b=body.getBoundingClientRect(),f=follow.getBoundingClientRect();return {position:getComputedStyle(follow).position,afterBody:f.top>=b.bottom-1,allVisible:[...follow.querySelectorAll('button')].every(x=>x.getBoundingClientRect().bottom<=f.bottom+1)};});assert.equal(geometry.position,'static');assert.ok(geometry.afterBody);assert.ok(geometry.allVisible);}row.links=await page.locator('#out a').evaluateAll(as=>as.map(a=>({text:a.textContent,href:a.getAttribute('href')})));assert.ok(row.links.some(a=>a.href.includes(source)));if(id==='SC08')assert.match(row.answer,/แบบเดิม|แบบยังใช้ชื่อ/);if(id==='SC09')assert.ok(row.links.some(a=>a.href.includes('1ow2w4RsRBE-Kd2n6uX3_kWSLUFoJVQMw')));});
@@ -37,7 +38,7 @@ try{for(const width of [390,1365]){
    const p=await browser.newPage({viewport:{width,height:900}});let release,delivered;
    const ready=new Promise(r=>{delivered=r;}),held=new Promise(r=>{release=r;});
    await p.route('**/official-source-monitor.json',async route=>{if(mode==='failed')return route.abort();await held;const snap=JSON.parse(fs.readFileSync(path.join(root,'data/official-source-registry.json'))),d=snap.documents.find(d=>d.originalUrl.includes(source));Object.assign(d,{status:'PENDING',mayAffectRules:true,pendingReason:'PRIMARY_DOCUMENT_BYTES_CHANGED',contentHash:'synthetic-unreviewed-bytes'});await route.fulfill({json:snap});delivered();});
-   await p.goto(url,{waitUntil:'domcontentloaded'});
+   await setLocalReviewedClock(p,url);await p.goto(url,{waitUntil:'domcontentloaded'});
    await record(p,width,'monitor-'+mode,async row=>{await p.locator('#q').fill('กู้สามัญไม่เกินทุนเรือนหุ้นได้เท่าไร');await p.locator('#q').press('Enter');row.before=await p.locator('#out .body').innerText();assert.match(row.before,/90%/);assert.doesNotMatch(row.before,/2,000,000/);if(mode==='delayed-change'){release();await ready;await p.waitForFunction(()=>COOP_APP.answer('กู้หุ้นได้เท่าไร').decision==='EVIDENCE_LOCK');await p.locator('#q').fill('กู้ทุนเรือนหุ้นได้เท่าไร');await p.locator('#q').press('Enter');row.after=await p.locator('#out .body').innerText();assert.match(row.after,/กำลังยืนยันผลกระทบ/);assert.doesNotMatch(row.after,/2,000,000|90%/);}});
    release();await p.close();
   }

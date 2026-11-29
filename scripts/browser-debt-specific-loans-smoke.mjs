@@ -1,3 +1,4 @@
+import {setLocalReviewedClock} from '../tests/helpers/browser-reviewed-clock.mjs';
 // Real member UI, public synthetic questions. No member account data.
 import fs from 'node:fs';import http from 'node:http';import path from 'node:path';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright');
@@ -8,7 +9,7 @@ const products=[['restructure','กู้ปรับโครงสร้าง
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),results=[];
 async function record(page,width,id,fn){const row={width,id,status:'PASS'};try{await fn(row);}catch(e){row.status='FAIL';row.error=e.message;}await page.screenshot({path:path.join(evidence,`${width}-${id}.png`),fullPage:true});results.push(row);console.log('DEBT_LOAN_UI',JSON.stringify(row));}
 try{for(const width of [390,1365]){
- const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto(url,{waitUntil:'networkidle'});
+ const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'networkidle'});
  const ask=async q=>{await page.locator('#homeBtn').click();await page.locator('#q').fill(q);await page.locator('#q').press('Enter');return page.locator('#out .body').innerText();};
  for(const [id,q,source,amount,rate,salary,form]of products){
   await record(page,width,id+'-menu',async row=>{await ask('เงินกู้มีกี่แบบ');const b=page.locator('#out .follow button').getByText(q,{exact:true});assert.equal(await b.count(),1);await b.click();row.answer=await page.locator('#out .body').innerText();assert.match(row.answer,amount);assert.ok(await page.locator('#out a[href*="'+source+'"]').count());const geometry=await page.locator('#out .reading-current').evaluate(e=>({position:getComputedStyle(e.querySelector('.follow')).position,overflow:document.documentElement.scrollWidth>innerWidth+1}));assert.equal(geometry.position,'static');assert.equal(geometry.overflow,false);});
@@ -20,7 +21,7 @@ try{for(const width of [390,1365]){
  await page.close();
  if(server)for(const [id,q,source]of products)for(const mode of ['failed','delayed-change']){
   const p=await browser.newPage({viewport:{width,height:900}});let release,delivered;const ready=new Promise(r=>{delivered=r;}),held=new Promise(r=>{release=r;});
-  await p.route('**/official-source-monitor.json',async route=>{if(mode==='failed')return route.abort();await held;const snap=JSON.parse(fs.readFileSync(path.join(root,'data/official-source-registry.json'))),d=snap.documents.find(d=>d.originalUrl.includes(source));Object.assign(d,{status:'PENDING',mayAffectRules:true,pendingReason:'PRIMARY_DOCUMENT_BYTES_CHANGED',contentHash:'synthetic-unreviewed'});await route.fulfill({json:snap});delivered();});await p.goto(url,{waitUntil:'domcontentloaded'});
+  await p.route('**/official-source-monitor.json',async route=>{if(mode==='failed')return route.abort();await held;const snap=JSON.parse(fs.readFileSync(path.join(root,'data/official-source-registry.json'))),d=snap.documents.find(d=>d.originalUrl.includes(source));Object.assign(d,{status:'PENDING',mayAffectRules:true,pendingReason:'PRIMARY_DOCUMENT_BYTES_CHANGED',contentHash:'synthetic-unreviewed'});await route.fulfill({json:snap});delivered();});await setLocalReviewedClock(p,url);await p.goto(url,{waitUntil:'domcontentloaded'});
   await record(p,width,id+'-monitor-'+mode,async row=>{await p.locator('#q').fill(q);await p.locator('#q').press('Enter');row.before=await p.locator('#out .body').innerText();assert.match(row.before,/240 งวด/);if(mode==='delayed-change'){release();await ready;await p.waitForFunction(q=>COOP_APP.answer(q).decision==='EVIDENCE_LOCK',q);await p.locator('#q').fill(q+' วงเงิน');await p.locator('#q').press('Enter');row.after=await p.locator('#out .body').innerText();assert.match(row.after,/กำลังยืนยันผลกระทบ/);assert.doesNotMatch(row.after,/2,000,000|240 งวด/);}});release();await p.close();
  }
 }}

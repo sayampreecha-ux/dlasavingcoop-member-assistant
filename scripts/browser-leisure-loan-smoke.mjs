@@ -1,3 +1,4 @@
+import {setLocalReviewedClock} from '../tests/helpers/browser-reviewed-clock.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -22,7 +23,7 @@ try{
     const page=await browser.newPage({viewport:{width,height:900}}),errors=[];
     page.on('pageerror',e=>errors.push(String(e)));
     // Exercise the asynchronous real monitor. Never replace it to make a rule pass.
-    await page.goto(url,{waitUntil:'networkidle'});
+    await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'networkidle'});
     const ask=async q=>{await page.locator('#homeBtn').click();await page.locator('#q').fill(q);await page.locator('#q').press('Enter');await page.locator('#out .body').waitFor();return page.locator('#out .body').textContent();};
     for(const q of ['สวัสดิการ','สวัสดิการทั้งหมด','สวัสดิการมีกี่ประเภท']){
       await ask(q);

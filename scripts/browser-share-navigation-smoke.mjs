@@ -1,10 +1,11 @@
+import {setLocalReviewedClock} from '../tests/helpers/browser-reviewed-clock.mjs';
 import fs from 'node:fs';import http from 'node:http';import path from 'node:path';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const root=path.resolve(new URL('../',import.meta.url).pathname);
 const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+(new URL(req.url,'http://localhost').pathname==='/'?'/index.html':new URL(req.url,'http://localhost').pathname));if(!file.startsWith(root+'/')){res.writeHead(403);return res.end();}try{res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':'application/json');res.end(fs.readFileSync(file));}catch{res.writeHead(404);res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});let count=0;
 try{for(const width of [390,1365]){
- const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto(process.env.MEMBER_APP_URL||'http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
+ const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await setLocalReviewedClock(page,process.env.MEMBER_APP_URL||'http://127.0.0.1:'+server.address().port);await page.goto(process.env.MEMBER_APP_URL||'http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
  await page.locator('#q').fill('หุ้นและทุนเรือนหุ้น');await page.locator('#q').press('Enter');await page.locator('#out .body').waitFor();
  await page.locator('#out').getByRole('button',{name:'เพิ่มหุ้นรายเดือนได้ไหม',exact:true}).click();assert.match(await page.locator('#out .body').textContent(),/5,000 หุ้น/);count++;
  await page.locator('#out').getByRole('button',{name:'ลดหุ้นรายเดือนได้ไหม',exact:true}).click();assert.match(await page.locator('#out .body').textContent(),/6 เดือน/);count++;
