@@ -1,5 +1,7 @@
+import {installReviewedFixtureClock} from './helpers/reviewed-fixture-clock.mjs';
 import assert from 'node:assert/strict';
 import {loadMemberEngine} from './helpers/load-member-engine.mjs';
+installReviewedFixtureClock();
 const app=loadMemberEngine();
 const authorityPolicy=app?.knowledgeBase?.ruleAuthority?.policy?.rules;
 // Verify the generated in-app authority policy is not silently reverted.

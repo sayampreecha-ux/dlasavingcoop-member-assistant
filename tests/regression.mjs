@@ -1,5 +1,7 @@
+import {installReviewedFixtureClock} from './helpers/reviewed-fixture-clock.mjs';
 import fs from 'node:fs';
 
+installReviewedFixtureClock();
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 if(scripts.length!==3) throw new Error(`expected 3 inline scripts, got ${scripts.length}`);

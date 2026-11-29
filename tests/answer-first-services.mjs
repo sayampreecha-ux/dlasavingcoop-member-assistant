@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {installReviewedFixtureClock} from './helpers/reviewed-fixture-clock.mjs';
 import {loadMemberEngine} from './helpers/load-member-engine.mjs';
 
 // Synthetic public questions. Require substance in the primary answer, not just
@@ -18,10 +19,7 @@ export const answerFirstCases=[
 ];
 if(process.argv[1]===new URL(import.meta.url).pathname){
  // Historical reviewed fixture only: do not advance any evidence timestamp.
- const realDate=Date;
- const fixtureDate='2026-10-26T12:00:00Z';
- // Verify the actual freshness engine independently at both dates below in its own regression.
- globalThis.Date=class extends realDate {constructor(...args){super(...(args.length?args:[fixtureDate]));}static now(){return new realDate(fixtureDate).getTime();}};
+ const restoreClock=installReviewedFixtureClock();
  const app=loadMemberEngine();let pass=0;
  for(const [q,...checks]of answerFirstCases){const r=app.answer(q);assert.equal(r.decision,'RULE_INFORMATION',q);for(const pattern of checks)assert.match(r.answer,pattern,q);assert.doesNotMatch(r.answer,/ให้เปิดประกาศ|ให้ดู.*หลักเกณฑ์/);assert.ok(r.sources.length);pass++;}
  let t=app.conversationTurn('อยากกู้เงินแต่ไม่รู้ต้องเลือกแบบไหน');assert.ok(t.result.followups.includes('กู้สามัญ'));
@@ -46,6 +44,6 @@ if(process.argv[1]===new URL(import.meta.url).pathname){
   const a=loadMemberEngine(),s=a.getSourceRegistry();s.documents.push({id:'fixture-new-emergency-rule',title:'หลักเกณฑ์เงินกู้ฉุกเฉินฉบับใหม่',type:'CRITERIA',originalUrl:'https://www.dlasavingcoop.com/show.php?No=773',affects:['emergencyLoan'],status:'PENDING',mayAffectRules:true,pendingReason,removedNonGoverningBaseline:true});a.applySourceMonitor(s);
   assert.equal(a.answer('กู้ฉุกเฉิน').decision,'EVIDENCE_LOCK');pass++;
  }
- globalThis.Date=realDate;
+ restoreClock();
  console.log('ANSWER FIRST SERVICES:',pass,'PASS / 0 FAIL; current evidence, context and genuine locks verified');
 }
