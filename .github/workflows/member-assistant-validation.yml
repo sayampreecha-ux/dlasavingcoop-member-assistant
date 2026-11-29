@@ -24,6 +24,14 @@ jobs:
       - name: Remaining QA T07 T13 T15 behavioral gate
         if: success() || failure()
         run: node tests/remaining-qa-t07-t13-t15.mjs
+      - name: Generate unapproved semantic review candidate
+        run: node scripts/generate-semantic-review-candidate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: semantic-110-review-candidate
+          path: review-evidence/semantic-110-candidate.json
+          if-no-files-found: error
       - name: Complete release gate including 69 executable records
         if: success() || failure()
         env:
@@ -94,7 +102,7 @@ jobs:
           path: release-report.json
           if-no-files-found: error
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -104,10 +112,11 @@ jobs:
         with:
           node-version: 22
       - name: Install browser test runtime
-        timeout-minutes: 10
+        timeout-minutes: 12
         run: |
-          sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/apt-mirrors.txt
-          npm install --no-save --no-package-lock playwright@1.62.1 && npx playwright install --with-deps chromium
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install chromium
+          node -e "(async()=>{const b=await require('playwright').chromium.launch({headless:true,args:['--no-sandbox']});const p=await b.newPage();await p.goto('about:blank');await b.close();console.log('CHROMIUM_LAUNCH_PASS')})().catch(e=>{console.error(e);process.exit(1)})"
       - name: Thai member guide UX mobile and desktop
         if: success() || failure()
         run: node scripts/browser-member-guide-smoke.mjs
@@ -245,7 +254,7 @@ jobs:
 
   static-browser-release:
     timeout-minutes: 40
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -260,10 +269,11 @@ jobs:
         run: node scripts/verify-release.mjs
       - name: Install browser test runtime
         if: success() || failure()
-        timeout-minutes: 5
+        timeout-minutes: 12
         run: |
-          sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/apt-mirrors.txt
-          npm install --no-save --no-package-lock playwright@1.62.1 && npx playwright install --with-deps chromium
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install chromium
+          node -e "(async()=>{const b=await require('playwright').chromium.launch({headless:true,args:['--no-sandbox']});const p=await b.newPage();await p.goto('about:blank');await b.close();console.log('CHROMIUM_LAUNCH_PASS')})().catch(e=>{console.error(e);process.exit(1)})"
       - name: Browser release gate
         if: success() || failure()
         run: |

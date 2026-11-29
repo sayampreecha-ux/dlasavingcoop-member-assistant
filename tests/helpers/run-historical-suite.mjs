@@ -45,7 +45,9 @@ export const historicalSuites=new Set([
   "tests/special-deposit-release.mjs",
   "tests/verified-product-coverage.mjs",
   "tests/welfare-complete-menu.mjs",
-  "tests/official-freshness.mjs"
+  "tests/official-freshness.mjs",
+  "tests/live-monitor-member-journey.mjs",
+  "tests/production-member-concerns-20261023.mjs"
 ]);
 export function runHistoricalSuite(script,args=[],options={}){
  const fixture=historicalSuites.has(script)&&!process.env.MEMBER_MONITOR_FILE&&!process.env.QA_HTML&&!process.env.MEMBER_APP_URL;
