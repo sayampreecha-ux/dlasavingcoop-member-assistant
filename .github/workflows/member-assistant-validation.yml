@@ -31,34 +31,34 @@ jobs:
         run: node scripts/verify-release.mjs
       - name: Leisure loan current rules, follow-ups and monitor safety
         if: success() || failure()
-        run: node tests/leisure-loan-acceptance.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/leisure-loan-acceptance.mjs
       - name: Synthetic privacy adversarial 10 cases
         if: success() || failure()
         run: node tests/privacy-adversarial-10.mjs
       - name: Member answer engine
         if: success() || failure()
-        run: node tests/e2e-member-answer-engine.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/e2e-member-answer-engine.mjs
       - name: Real member simulation
         if: success() || failure()
-        run: node tests/real-member-simulation.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/real-member-simulation.mjs
       - name: Full 11-domain sequential conversation diagnostic (110 turns)
         if: success() || failure()
-        run: node tests/full-conversation-continuity-diagnostic.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/full-conversation-continuity-diagnostic.mjs
       - name: Semantic chained-loan welfare scholarship acceptance
         if: success() || failure()
-        run: node tests/full-conversation-semantic-acceptance.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/full-conversation-semantic-acceptance.mjs
       - name: Exact runtime full-answer and source parity with 110-case manual review
         if: success() || failure()
-        run: node tests/semantic-110-review-contract.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/semantic-110-review-contract.mjs
       - name: Scoped 26-case conversational routing semantic regression
         if: success() || failure()
-        run: node tests/scoped-conversation-routing-20261024.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/scoped-conversation-routing-20261024.mjs
       - name: Membership signed-form public answer and privacy regression
         if: success() || failure()
-        run: node tests/membership-primary-form-20261025.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/membership-primary-form-20261025.mjs
       - name: Scoped loan procedure and public notice semantic regression
         if: success() || failure()
-        run: node tests/scoped-procedure-and-notice-20261024.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/scoped-procedure-and-notice-20261024.mjs
       - name: PR167 funeral 60-case official-evidence semantic regression
         if: success() || failure()
         run: node tests/funeral-facets-semantic-20261024.mjs
@@ -79,7 +79,7 @@ jobs:
           NODE
       - name: OpenChat real-member gold regression
         if: success() || failure()
-        run: node tests/openchat-gold-regression.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/openchat-gold-regression.mjs
       - name: Validate all 69 real legacy LINE questions
         if: success() || failure()
         run: node tests/validate-legacy-line-69.cjs

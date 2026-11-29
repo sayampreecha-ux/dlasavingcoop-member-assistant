@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {historicalSuites,runHistoricalSuite} from './helpers/run-historical-suite.mjs';
+const before=Date.now();
+assert.ok(!historicalSuites.has('tests/stale-evidence-boundary.mjs'));
+assert.ok(!historicalSuites.has('tests/live-monitor-member-journey.mjs'));
+assert.ok(!historicalSuites.has('tests/production-member-concerns-20261023.mjs'));
+const r=runHistoricalSuite('tests/stale-evidence-boundary.mjs',[],{encoding:'utf8'});
+assert.equal(r.status,0,r.stderr);assert.doesNotMatch(r.stdout,/HISTORICAL_FIXTURE_CLOCK/);
+assert.ok(Date.now()>=before,'parent clock must remain real');
+console.log('PASS historical clock isolation and stale evidence boundary');
