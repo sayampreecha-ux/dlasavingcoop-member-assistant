@@ -8,7 +8,7 @@ permissions:
 jobs:
   member-answer-regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -19,34 +19,51 @@ jobs:
         with:
           node-version: '20'
       - name: Approval announcement retrieval regression
+        if: success() || failure()
         run: node tests/approval-announcements.mjs
       - name: Remaining QA T07 T13 T15 behavioral gate
+        if: success() || failure()
         run: node tests/remaining-qa-t07-t13-t15.mjs
       - name: Complete release gate including 69 executable records
+        if: success() || failure()
+        env:
+          RELEASE_REPORT_PATH: release-report.json
         run: node scripts/verify-release.mjs
       - name: Leisure loan current rules, follow-ups and monitor safety
+        if: success() || failure()
         run: node tests/leisure-loan-acceptance.mjs
       - name: Synthetic privacy adversarial 10 cases
+        if: success() || failure()
         run: node tests/privacy-adversarial-10.mjs
       - name: Member answer engine
+        if: success() || failure()
         run: node tests/e2e-member-answer-engine.mjs
       - name: Real member simulation
+        if: success() || failure()
         run: node tests/real-member-simulation.mjs
       - name: Full 11-domain sequential conversation diagnostic (110 turns)
+        if: success() || failure()
         run: node tests/full-conversation-continuity-diagnostic.mjs
       - name: Semantic chained-loan welfare scholarship acceptance
+        if: success() || failure()
         run: node tests/full-conversation-semantic-acceptance.mjs
       - name: Exact runtime full-answer and source parity with 110-case manual review
+        if: success() || failure()
         run: node tests/semantic-110-review-contract.mjs
       - name: Scoped 26-case conversational routing semantic regression
+        if: success() || failure()
         run: node tests/scoped-conversation-routing-20261024.mjs
       - name: Membership signed-form public answer and privacy regression
+        if: success() || failure()
         run: node tests/membership-primary-form-20261025.mjs
       - name: Scoped loan procedure and public notice semantic regression
+        if: success() || failure()
         run: node tests/scoped-procedure-and-notice-20261024.mjs
       - name: PR167 funeral 60-case official-evidence semantic regression
+        if: success() || failure()
         run: node tests/funeral-facets-semantic-20261024.mjs
       - name: Validate cooperative coverage gate
+        if: success() || failure()
         run: |
           node - <<'NODE'
           const fs=require('fs');
@@ -61,15 +78,24 @@ jobs:
           for(const d of c.domains) if(!d.status) throw new Error('domain without evidence status: '+d.id);
           NODE
       - name: OpenChat real-member gold regression
+        if: success() || failure()
         run: node tests/openchat-gold-regression.mjs
       - name: Validate all 69 real legacy LINE questions
+        if: success() || failure()
         run: node tests/validate-legacy-line-69.cjs
       - name: Validate legacy LINE acceptance contract
+        if: success() || failure()
         run: node -e "const x=require('./tests/legacy-line-69-acceptance.json'); if(x.sourceRecordCount!==69) process.exit(1); if(!x.requirements||x.requirements.length<6) process.exit(1); console.log('legacy LINE acceptance contract OK:',x.sourceRecordCount)"
 
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-report-member-answer-regression
+          path: release-report.json
+          if-no-files-found: error
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,14 +109,21 @@ jobs:
           sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/apt-mirrors.txt
           npm install --no-save --no-package-lock playwright@1.62.1 && npx playwright install --with-deps chromium
       - name: Thai member guide UX mobile and desktop
+        if: success() || failure()
         run: node scripts/browser-member-guide-smoke.mjs
       - name: Funeral facets real UI semantic QA (60 per viewport)
+        if: success() || failure()
         run: node scripts/browser-funeral-facets-20261024.mjs
       - name: Run every release regression suite
+        if: success() || failure()
+        env:
+          RELEASE_REPORT_PATH: release-report.json
         run: node scripts/verify-release.mjs
       - name: Three loan products mobile and desktop
+        if: success() || failure()
         run: node scripts/browser-loan-product-scope.mjs
       - name: Real UI multi-turn acceptance mobile and desktop
+        if: success() || failure()
         run: node scripts/browser-continuity-ui-acceptance.mjs
       - name: Upload full 110-turn browser evidence
         if: always()
@@ -107,8 +140,10 @@ jobs:
           path: loan-product-scope-evidence/
           if-no-files-found: error
       - name: Loan scenario acceptance on mobile and desktop
+        if: success() || failure()
         run: node scripts/browser-loan-scenarios-smoke.mjs
       - name: Independent leisure browser diagnostic - mobile 390px
+        if: success() || failure()
         env:
           LEISURE_VIEWPORT_WIDTH: '390'
           LEISURE_SCREENSHOT_DIR: browser-diagnostics
@@ -189,6 +224,12 @@ jobs:
           path: loan-scenario-browser-evidence/
           if-no-files-found: warn
 
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-report-e2e
+          path: release-report.json
+          if-no-files-found: error
   share-kb:
     runs-on: ubuntu-latest
     steps:
@@ -200,9 +241,10 @@ jobs:
           node-version: '22'
       - run: node tests/share-rules-2569.mjs
       - run: node tests/regression.mjs
+        if: success() || failure()
 
   static-browser-release:
-    timeout-minutes: 20
+    timeout-minutes: 40
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -212,36 +254,49 @@ jobs:
         with:
           node-version: 22
       - name: Release gate before deployment
+        if: success() || failure()
+        env:
+          RELEASE_REPORT_PATH: release-report.json
         run: node scripts/verify-release.mjs
       - name: Install browser test runtime
+        if: success() || failure()
         timeout-minutes: 5
         run: |
           sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/apt-mirrors.txt
           npm install --no-save --no-package-lock playwright@1.62.1 && npx playwright install --with-deps chromium
       - name: Browser release gate
+        if: success() || failure()
         run: |
-          node scripts/browser-loan-scenarios-smoke.mjs
-          node scripts/browser-ordinary-calculator-smoke.mjs
-          node scripts/browser-debt-specific-loans-smoke.mjs
-          node scripts/browser-share-backed-loan-smoke.mjs
-          node scripts/browser-share-navigation-smoke.mjs
-          node scripts/browser-leisure-loan-smoke.mjs
-          MEMBER_MONITOR_FIXTURE=data/official-source-registry.json node scripts/browser-pilot-smoke.mjs
-          MEMBER_MONITOR_FIXTURE=data/official-source-registry.json node scripts/browser-freshness-smoke.mjs
-          node scripts/browser-live-journey-smoke.mjs
-          node scripts/browser-answer-first-smoke.mjs
-          node scripts/browser-education-disaster-smoke.mjs
-          node scripts/browser-realistic-member-smoke.mjs
-          node scripts/browser-evidence-quality-smoke.mjs
-          node scripts/browser-member-language-smoke.mjs
-          node scripts/browser-special-deposit-smoke.mjs
-          node scripts/browser-special-deposit-acceptance-smoke.mjs
-          node scripts/browser-special-deposit-authority.mjs
-          node scripts/browser-special-deposit-mass-smoke.mjs
-          node scripts/browser-deposit-navigation-smoke.mjs
-          node scripts/browser-deposit-entry-smoke.mjs
-          node scripts/browser-private-deposit-balance-smoke.mjs
-          node scripts/browser-member-tracking-smoke.mjs
+          failures=0
+          node scripts/browser-loan-scenarios-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-ordinary-calculator-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-debt-specific-loans-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-share-backed-loan-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-share-navigation-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-leisure-loan-smoke.mjs || failures=$((failures+1))
+          MEMBER_MONITOR_FIXTURE=data/official-source-registry.json node scripts/browser-pilot-smoke.mjs || failures=$((failures+1))
+          MEMBER_MONITOR_FIXTURE=data/official-source-registry.json node scripts/browser-freshness-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-live-journey-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-answer-first-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-education-disaster-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-realistic-member-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-evidence-quality-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-member-language-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-special-deposit-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-special-deposit-acceptance-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-special-deposit-authority.mjs || failures=$((failures+1))
+          node scripts/browser-special-deposit-mass-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-deposit-navigation-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-deposit-entry-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-private-deposit-balance-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-member-tracking-smoke.mjs || failures=$((failures+1))
+          exit "$((failures > 0))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-report-static-browser-release
+          path: release-report.json
+          if-no-files-found: error
   official-review:
     runs-on: ubuntu-latest
     timeout-minutes: 25

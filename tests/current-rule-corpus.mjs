@@ -1,8 +1,10 @@
+import {installReviewedFixtureClock} from './helpers/reviewed-fixture-clock.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import F from '../scripts/official-freshness.js';
 import {loadMemberEngine} from './helpers/load-member-engine.mjs';
 const corpus=JSON.parse(fs.readFileSync(new URL('../data/legacy-line-69-corpus.json',import.meta.url),'utf8'));
+installReviewedFixtureClock();
 const app=loadMemberEngine(),registry=app.getSourceRegistry();let pass=0,numeric=0;
 const master=JSON.parse(fs.readFileSync(new URL('../data/official-rule-master.json',import.meta.url),'utf8'));
 // Questions and intent persist. Expected evidence and numeric facts are resolved from
