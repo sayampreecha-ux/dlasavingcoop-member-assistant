@@ -1,26 +1,10 @@
 {
-  "checkedAt": "2026-12-01T04:45:44.297Z",
-  "processed": 0,
-  "unchanged": 4,
+  "checkedAt": "2026-12-01T10:43:44.255Z",
+  "processed": 1,
+  "unchanged": 7,
   "changes": [],
   "impactedDomains": [],
   "errors": [
-    {
-      "monitor": "special",
-      "error": "Official page has no parseable document links; do not mark fresh"
-    },
-    {
-      "monitor": "member",
-      "error": "Official page has no parseable document links; do not mark fresh"
-    },
-    {
-      "monitor": "welfare",
-      "error": "Official page has no parseable document links; do not mark fresh"
-    },
-    {
-      "monitor": "deposits",
-      "error": "Official page has no parseable document links; do not mark fresh"
-    },
     {
       "document": "doc-ae58b7e1deb33c8a092f",
       "error": "Attachment is not a PDF; login/HTML cannot verify evidence"
