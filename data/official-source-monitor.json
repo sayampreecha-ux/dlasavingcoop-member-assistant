@@ -712,9 +712,9 @@
       ],
       "status": "CURRENT",
       "mayAffectRules": false,
-      "contentHash": "d81e6388c3609c0a36ebc5984c031cf3c6b3c210db6888ec3a734ac8be502a18",
+      "contentHash": "7bd6b7c40c0b0672a63b03f50f48fd93e1fe20968b06e424c254cc5f8c7f865d",
       "lastCheckedAt": "2026-12-01T10:43:44.255Z",
-      "lastContentCheck": "2026-10-06T01:33:29.384829Z",
+      "lastContentCheck": "2026-12-01T10:53:21.834Z",
       "review": {
         "primaryVerified": true,
         "clauses": [
@@ -728,7 +728,8 @@
       "fingerprint": "5e71f7714bdcd26f1cecef17c000f6ac368dafbbf32ebf5add3dd0d62e056bcf",
       "indexFingerprints": {
         "procedure": "5e71f7714bdcd26f1cecef17c000f6ac368dafbbf32ebf5add3dd0d62e056bcf"
-      }
+      },
+      "contentError": null
     },
     {
       "id": "doc-278ae3cafb6d3c451d4b",
@@ -3344,7 +3345,7 @@
       "fingerprint": "0f8db084db6cf37d30a84adbd5ac54b5e6b642cec4bb7d966d3e8ad22218fbd6",
       "pendingReason": null,
       "contentHash": "b696723bb3485404448cbe2648fb0d33ed2abbfd9f299b8414dec7f747a661e5",
-      "lastContentCheck": "2026-10-07T23:27:38.571Z",
+      "lastContentCheck": "2026-12-01T10:53:21.827Z",
       "removedNonGoverningBaseline": false,
       "metadataReview": {
         "reviewedAt": "2026-10-16T09:45:00Z",
@@ -3363,7 +3364,8 @@
       },
       "indexFingerprints": {
         "ordinary": "0f8db084db6cf37d30a84adbd5ac54b5e6b642cec4bb7d966d3e8ad22218fbd6"
-      }
+      },
+      "contentError": null
     },
     {
       "id": "doc-2103ba4da2cf1f68a64c",
@@ -3568,7 +3570,7 @@
         "guarantorDebtLoanCurrent"
       ],
       "contentHash": "12a351bca0142f611b6e2ea666277bd255fd627b51fb44abc627a9f8eeb6aa6b",
-      "lastContentCheck": "2026-10-16T11:50:00Z",
+      "lastContentCheck": "2026-12-01T10:53:21.831Z",
       "metadataReview": {
         "documentRole": "APPLICATION_FORM",
         "primaryBytesVerified": true,
@@ -3580,7 +3582,8 @@
       },
       "indexFingerprints": {
         "ordinary": "6092cf421e153cdfb4dfcd7d672ead8371bb43a789ba534e96455e7a8ca5c0d2"
-      }
+      },
+      "contentError": null
     },
     {
       "id": "doc-309064b5ff9812e9cc40",
@@ -3627,7 +3630,7 @@
         "debtRestructuringLoanCurrent"
       ],
       "contentHash": "be97469743ec29f4e9eeee1b015cc045d55f0e036794c571e25428bf512023a6",
-      "lastContentCheck": "2026-10-16T11:50:00Z",
+      "lastContentCheck": "2026-12-01T10:53:21.831Z",
       "metadataReview": {
         "documentRole": "APPLICATION_FORM",
         "primaryBytesVerified": true,
@@ -3640,7 +3643,8 @@
       },
       "indexFingerprints": {
         "ordinary": "fda696325463b89a749e7dcd4f3364d4fcc4eac18ba1d59b97f6d1567a521c36"
-      }
+      },
+      "contentError": null
     },
     {
       "id": "doc-ee9fa051316b28caaf25",
@@ -3685,7 +3689,7 @@
       "fingerprint": "fbcc173667edb137a872f48d287491b251668ce0920f4195e2d66c8cb4e3e8cd",
       "pendingReason": null,
       "contentHash": "d080274581cb530c281a303ae30e036cfd83d107d87da1485a834c31a8497301",
-      "lastContentCheck": "2026-10-16T09:45:00Z",
+      "lastContentCheck": "2026-12-01T10:53:21.832Z",
       "metadataReview": {
         "reviewedAt": "2026-10-16T09:45:00Z",
         "primaryBytesVerified": true,
@@ -3697,7 +3701,8 @@
       },
       "indexFingerprints": {
         "ordinary": "fbcc173667edb137a872f48d287491b251668ce0920f4195e2d66c8cb4e3e8cd"
-      }
+      },
+      "contentError": null
     },
     {
       "id": "doc-d74669bfcd3b22599390",
