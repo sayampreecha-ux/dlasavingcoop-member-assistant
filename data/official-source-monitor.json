@@ -402,7 +402,7 @@
         "qualityOfLife"
       ],
       "lastCheckedAt": "2026-12-01T02:33:55.362Z",
-      "lastContentCheck": "2026-10-06T01:53:18.800Z",
+      "lastContentCheck": "2026-12-01T04:44:00.838Z",
       "status": "CURRENT",
       "mayAffectRules": false,
       "review": {
@@ -520,7 +520,7 @@
         "specialHousing"
       ],
       "lastCheckedAt": "2026-12-01T02:33:55.362Z",
-      "lastContentCheck": "2026-10-06T01:33:29.384829Z",
+      "lastContentCheck": "2026-12-01T04:44:00.844Z",
       "status": "CURRENT",
       "mayAffectRules": false,
       "review": {
@@ -539,7 +539,8 @@
         "reviewedLinkFingerprints": [
           "f8c33167142ec2c38b1cf7a6577dca06567fae85f827c1df9a64ec78c0a3f6bd"
         ]
-      }
+      },
+      "contentError": null
     },
     {
       "id": "doc-5ca322b7780219a8d617",
@@ -587,7 +588,7 @@
         "redeemMortgage"
       ],
       "lastCheckedAt": "2026-12-01T02:33:55.362Z",
-      "lastContentCheck": "2026-10-06T01:33:29.384829Z",
+      "lastContentCheck": "2026-12-01T04:44:00.844Z",
       "status": "CURRENT",
       "mayAffectRules": false,
       "review": {
@@ -606,7 +607,8 @@
         "reviewedLinkFingerprints": [
           "9414efdb0ecf29ed09732f35d8a5496e426379f7f77f5262e995fe7d54ec861d"
         ]
-      }
+      },
+      "contentError": null
     },
     {
       "id": "doc-99d95ccc95359084c63f",
@@ -623,7 +625,7 @@
         "emergencyLoan"
       ],
       "lastCheckedAt": "2026-12-01T02:33:55.362Z",
-      "lastContentCheck": "2026-10-06T01:33:29.384829Z",
+      "lastContentCheck": "2026-12-01T04:44:00.845Z",
       "status": "CURRENT",
       "mayAffectRules": false,
       "review": {
@@ -633,7 +635,8 @@
       "fingerprint": "5006e25151ba23212cc1023d67a35af8d1e9c0d5269d166dd8da774ebe6dd483",
       "indexFingerprints": {
         "emergency": "5006e25151ba23212cc1023d67a35af8d1e9c0d5269d166dd8da774ebe6dd483"
-      }
+      },
+      "contentError": null
     },
     {
       "id": "doc-2e7c1c2be78fa7db7d6d",
@@ -5235,7 +5238,7 @@
       ],
       "status": "CURRENT",
       "lastCheckedAt": "2026-12-01T02:33:55.362Z",
-      "lastContentCheck": "2026-10-11T11:59:39.283594Z",
+      "lastContentCheck": "2026-12-01T04:44:00.845Z",
       "mayAffectRules": false,
       "contentHash": "9a3d752a24f829e7b414ddc5e7082ba11492a6e4c0eaccc7493a3908b6861632",
       "fingerprint": "964e7424beccb4cd2b9712eb718ae8708ed3b6a48850e654eda30611d1bd7254",
@@ -5250,7 +5253,8 @@
           "964e7424beccb4cd2b9712eb718ae8708ed3b6a48850e654eda30611d1bd7254"
         ],
         "basis": "Read complete official 30 September announcement, effective 1 October; exact PDF SHA256 retained. Current interest and legacy application-form conflict remain unresolved."
-      }
+      },
+      "contentError": null
     },
     {
       "id": "doc-55fac737853ad4083086",
