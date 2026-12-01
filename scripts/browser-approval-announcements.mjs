@@ -10,6 +10,8 @@ const prodUrl=process.env.MEMBER_APP_URL||null;
 const live=prodUrl?await (async()=>{const u=new URL('data/current-events.json?approval='+Date.now(),prodUrl);const r=await fetch(u,{cache:'no-store'});assert.ok(r.ok,'Production approval JSON unavailable: '+r.status);return r.json()})():JSON.parse(fs.readFileSync(livePath,'utf8'));
 const ordinary=live.approvalIndex?.find(x=>x.id==='official-4946');
 assert.ok(ordinary&&ordinary.category==='ordinary-loan','verified ordinary approval missing');
+const latestOrdinary=live.approvalIndex.filter(x=>x.category==='ordinary-loan'&&x.sourceState==='DIRECT_VERIFIED')
+ .sort((a,b)=>Date.parse(b.publishedAt||b.cutOffDate)-Date.parse(a.publishedAt||a.cutOffDate))[0];
 const server=prodUrl?null:http.createServer((req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname;
  const file=pathname==='/data/current-events.json'?livePath:path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
@@ -28,7 +30,10 @@ try{
    await page.goto(prodUrl||'http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>globalThis.COOP_APP&&typeof COOP_APP.setApprovalIndex==='function');
    const q=page.locator('#q');
-   await q.fill('ผลอนุมัติเงินกู้สามัญล่าสุด');await q.press('Enter');
+   const ask=async question=>{await q.fill(question);await q.press('Enter');};
+   await ask('ผลอนุมัติเงินกู้สามัญล่าสุด');
+   await page.waitForFunction(url=>[...document.querySelectorAll('#out .reading-current a')].some(link=>link.href===url),latestOrdinary.directSourceUrl,{timeout:15000});
+   await ask('ผลอนุมัติเงินกู้สามัญ ตัดเอกสาร 15 ตุลาคม 2569');
    await page.waitForFunction(()=>document.querySelector('#out .body')?.textContent?.includes('15 ตุลาคม 2569'),undefined,{timeout:15000});
    const text=await page.locator('#out .body').textContent();
    for(const word of ['30 ตุลาคม 2569','พฤศจิกายน 2569','ไม่ใช่หลักฐานว่าโอนสำเร็จ','ไม่ยืนยันว่าผู้ถามได้รับอนุมัติ'])assert.ok(text.includes(word),'answer missing '+word+' / '+width);
@@ -46,7 +51,7 @@ try{
    assert.equal(answer.intent,'approval_announcement');
    assert.ok(answer.actions.every(item=>item[1]!=='https://www.dlasavingcoop.com/show.php?No=4946'),'emergency must not reference ordinary result');
    assert.deepEqual(errors,[]);
-   report.results.push({width,status:'PASS',official:ordinary.directSourceUrl,hasDocument:!!ordinary.documentUrl,followup:'November 2026'});
+   report.results.push({width,status:'PASS',official:ordinary.directSourceUrl,latestOfficial:latestOrdinary.directSourceUrl,hasDocument:!!ordinary.documentUrl,followup:'November 2026'});
    console.log('BROWSER_APPROVAL_ANNOUNCEMENTS '+width+'px PASS');
   }catch(error){report.results.push({width,status:'FAIL',error:String(error),errors});throw error;}
   finally{await page.close();}
