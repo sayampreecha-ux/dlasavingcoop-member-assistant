@@ -27,25 +27,25 @@ jobs:
       - name: Complete release gate including 69 executable records
         run: node scripts/verify-release.mjs
       - name: Leisure loan current rules, follow-ups and monitor safety
-        run: node tests/leisure-loan-acceptance.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/leisure-loan-acceptance.mjs
       - name: Synthetic privacy adversarial 10 cases
         run: node tests/privacy-adversarial-10.mjs
       - name: Member answer engine
-        run: node tests/e2e-member-answer-engine.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/e2e-member-answer-engine.mjs
       - name: Real member simulation
-        run: node tests/real-member-simulation.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/real-member-simulation.mjs
       - name: Full 11-domain sequential conversation diagnostic (110 turns)
-        run: node tests/full-conversation-continuity-diagnostic.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/full-conversation-continuity-diagnostic.mjs
       - name: Semantic chained-loan welfare scholarship acceptance
-        run: node tests/full-conversation-semantic-acceptance.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/full-conversation-semantic-acceptance.mjs
       - name: Exact runtime full-answer and source parity with 110-case manual review
-        run: node tests/semantic-110-review-contract.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/semantic-110-review-contract.mjs
       - name: Scoped 26-case conversational routing semantic regression
-        run: node tests/scoped-conversation-routing-20261024.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/scoped-conversation-routing-20261024.mjs
       - name: Membership signed-form public answer and privacy regression
-        run: node tests/membership-primary-form-20261025.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/membership-primary-form-20261025.mjs
       - name: Scoped loan procedure and public notice semantic regression
-        run: node tests/scoped-procedure-and-notice-20261024.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/scoped-procedure-and-notice-20261024.mjs
       - name: PR167 funeral 60-case official-evidence semantic regression
         run: node tests/funeral-facets-semantic-20261024.mjs
       - name: Validate cooperative coverage gate
@@ -63,7 +63,7 @@ jobs:
           for(const d of c.domains) if(!d.status) throw new Error('domain without evidence status: '+d.id);
           NODE
       - name: OpenChat real-member gold regression
-        run: node tests/openchat-gold-regression.mjs
+        run: node tests/helpers/run-historical-suite.mjs tests/openchat-gold-regression.mjs
       - name: Validate all 69 real legacy LINE questions
         run: node tests/validate-legacy-line-69.cjs
       - name: Validate legacy LINE acceptance contract
