@@ -3424,7 +3424,7 @@
       "fingerprint": "0cdb330f0c9b5f7c13aca68750b2a25a8982d571f4f8c8e43d3f2ccd7aad5a04",
       "pendingReason": null,
       "contentHash": "c1e619041cc0400384f63bc0e6e105e39a5d3ceeb618ea196fed840a799c92ff",
-      "lastContentCheck": "2026-10-07T23:12:00Z",
+      "lastContentCheck": "2026-12-01T08:51:31.348Z",
       "review": {
         "basis": "Full four-page primary announcement visually reviewed; clauses 3–8; signed 11 September 2569, effective 1 October 2569. Prior 2567 announcement and 2568 amendment repealed under clause 3. No earlier values inferred. Form checklist read separately for documentary requirements.",
         "reviewedAt": "2026-10-07T23:12:00Z"
@@ -3440,7 +3440,8 @@
         "reviewedLinkFingerprints": [
           "0cdb330f0c9b5f7c13aca68750b2a25a8982d571f4f8c8e43d3f2ccd7aad5a04"
         ]
-      }
+      },
+      "contentError": null
     },
     {
       "id": "doc-1f7a9387ebb04f2f81f1",
