@@ -75,6 +75,18 @@ try{
   await noticePage.goto(process.env.CONTINUITY_BASE_URL||'http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
   await noticePage.locator('#q').fill('ประกาศผลอนุมัติเงินกู้สามัญล่าสุด');
   await noticePage.locator('#form').evaluate(el=>el.requestSubmit());
+  const latestOrdinaryUrl=await noticePage.evaluate(async()=>{
+   const response=await fetch('./data/current-events.json');
+   if(!response.ok)throw Error('Official approval feed HTTP '+response.status);
+   const feed=await response.json();
+   return feed.approvalIndex.filter(record=>record.category==='ordinary-loan'&&record.sourceState==='DIRECT_VERIFIED')
+    .sort((a,b)=>Date.parse(b.publishedAt||b.cutOffDate)-Date.parse(a.publishedAt||a.cutOffDate))[0]?.directSourceUrl;
+  });
+  assert.ok(latestOrdinaryUrl,'latest verified ordinary loan notice missing');
+  await noticePage.waitForFunction(url=>Array.from(document.querySelectorAll('#out a')).some(link=>link.href===url),latestOrdinaryUrl);
+  await noticePage.locator('#q').fill('ประกาศผลอนุมัติเงินกู้สามัญ ตัดเอกสาร 15 ตุลาคม 2569');
+  await noticePage.locator('#form').evaluate(el=>el.requestSubmit());
+  await noticePage.waitForFunction(()=>Array.from(document.querySelectorAll('#out a')).some(link=>link.href==='https://www.dlasavingcoop.com/show.php?No=4946'));
   assert.match(await noticePage.locator('#out .body').innerText(),/15 ตุลาคม 2569/);
   for(const [question,expected]of [['เป็นรอบไหน',/15 ตุลาคม 2569/],['วันโอนเมื่อไร',/30 ตุลาคม 2569/],['งวดแรกเมื่อไร',/พฤศจิกายน 2569/],['ดูเอกสารได้ที่ไหน',/ประกาศสาธารณะ/],['มีรายชื่อหรือไม่',/ไม่ยืนยันว่าผู้ถามได้รับอนุมัติ/],['ตรวจสถานะตัวเองได้ไหม',/ยังยืนยันสถานะของคุณไม่ได้/],['ถ้ายังไม่พบต้องทำอย่างไร',/ยังไม่ใช่ผลปฏิเสธ/],['ต้องติดต่อใคร',/ฝ่ายสินเชื่อ/],['มีประกาศใหม่หรือยัง',/ข้อมูลตรวจสอบล่าสุด/]]){
    await noticePage.locator('#q').fill(question);await noticePage.locator('#form').evaluate(el=>el.requestSubmit());
