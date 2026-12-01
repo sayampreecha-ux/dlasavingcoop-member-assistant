@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import {loadMemberEngine} from './helpers/load-member-engine.mjs';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const start=html.indexOf('function selectTrackingNotices(');
 const end=html.indexOf("function render(r,input='')",start);
 assert.ok(start>=0&&end>start,'execute the production filter');
-const context=vm.createContext({});
+const context=vm.createContext({COOP_APP:loadMemberEngine()});
 vm.runInContext(html.slice(start,end),context);
 const select=(input,data)=>Array.from(context.selectTrackingNotices(data,input),e=>e.id);
 const approved={id:'approved',title:'ผู้ที่ได้รับความเห็นชอบให้เป็นสมาชิกสหกรณ์ (ไม่เคยเป็นสมาชิก)',summary:'เปิดตรวจผลจากประกาศทางการ',sourceState:'DIRECT_VERIFIED',directSourceUrl:'https://www.dlasavingcoop.com/show.php?No=4936'};

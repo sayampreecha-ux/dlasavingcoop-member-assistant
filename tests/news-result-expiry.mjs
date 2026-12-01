@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const code=fs.readFileSync(new URL('../scripts/update-current-events.mjs',import.meta.url),'utf8');
 let body='';
-const ctx={URL,Date,Intl,fetch:async()=>({ok:true,text:async()=>body})};
+const ctx={URL,Date,Intl,AbortSignal,fetch:async()=>({ok:true,text:async()=>body})};
 vm.createContext(ctx);
 vm.runInContext(code.slice(code.indexOf('const TH_MONTHS'),code.indexOf('const now=new Date();')),ctx);
 const item={id:'synthetic',title:'[ผลการอนุมัติ] สมาชิกพ้นจากสมาชิกภาพ',score:68,url:'https://www.dlasavingcoop.com/show.php?No=900001',source:'official-notice',publishedAt:'2026-10-21T09:00:00.000Z'};
