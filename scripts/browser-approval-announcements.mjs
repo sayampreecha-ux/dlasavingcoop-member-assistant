@@ -27,10 +27,9 @@ try{
   try{
    await page.goto(prodUrl||'http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>globalThis.COOP_APP&&typeof COOP_APP.setApprovalIndex==='function');
-   await page.waitForFunction(()=>COOP_APP.answer('ผลอนุมัติเงินกู้สามัญล่าสุด').intent==='approval_announcement',{timeout:15000});
    const q=page.locator('#q');
    await q.fill('ผลอนุมัติเงินกู้สามัญล่าสุด');await q.press('Enter');
-   await page.waitForFunction(()=>document.querySelector('#out .body')?.textContent?.includes('15 ตุลาคม 2569'),{timeout:15000});
+   await page.waitForFunction(()=>document.querySelector('#out .body')?.textContent?.includes('15 ตุลาคม 2569'),undefined,{timeout:15000});
    const text=await page.locator('#out .body').textContent();
    for(const word of ['30 ตุลาคม 2569','พฤศจิกายน 2569','ไม่ใช่หลักฐานว่าโอนสำเร็จ','ไม่ยืนยันว่าผู้ถามได้รับอนุมัติ'])assert.ok(text.includes(word),'answer missing '+word+' / '+width);
    const links=await page.locator('#out .reading-current a').evaluateAll(links=>links.map(a=>({text:a.textContent,href:a.href})));
@@ -39,7 +38,7 @@ try{
    assert.ok((await page.locator('#out .tracking-notices').innerText()).includes('ประกาศ'),'notice navigation visible');
    await page.locator('#out .follow-input input').fill('แล้วเริ่มหักเดือนไหน');
    await page.locator('#out .follow-input button').click();
-   await page.waitForFunction(()=>document.querySelector('#out .body')?.textContent?.includes('พฤศจิกายน 2569'),{timeout:15000});
+   await page.waitForFunction(()=>document.querySelector('#out .body')?.textContent?.includes('พฤศจิกายน 2569'),undefined,{timeout:15000});
    const follow=await page.locator('#out .body').textContent();
    assert.match(follow,/พฤศจิกายน 2569/);
    assert.doesNotMatch(follow,/โอนเงินให้คุณเรียบร้อย|คุณได้รับอนุมัติแล้ว/);

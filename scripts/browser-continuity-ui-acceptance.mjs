@@ -1,3 +1,4 @@
+import {setLocalReviewedClock} from '../tests/helpers/browser-reviewed-clock.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -7,12 +8,13 @@ const {chromium}=createRequire(import.meta.url)('playwright');
 const root=path.resolve(new URL('../',import.meta.url).pathname);
 const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;let file=path.resolve(root,'.'+pathname);if(file===root)file=path.join(root,'index.html');if(!file.startsWith(root+'/')){res.writeHead(403);return res.end();}try{res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.json')?'application/json':'text/javascript');res.end(fs.readFileSync(file));}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const localUrl='http://127.0.0.1:'+server.address().port;
 let browser;const rows=[],fullRows=[],selectedRows=[],crossRows=[];
 try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  for(const width of [390,1365]){
   const page=await browser.newPage({viewport:{width,height:900}});
-  await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
+  await setLocalReviewedClock(page,localUrl);await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
   const scripted=[
    ['เงินกู้สามัญกู้ได้ไหม',null],
    ['คุณสมบัติอะไรบ้าง',null],
@@ -50,7 +52,7 @@ try{
    if(domain!==row.domain){
     if(reviewPage)await reviewPage.close();
     reviewPage=await browser.newPage({viewport:{width,height:900}});domain=row.domain;
-    await reviewPage.goto(process.env.CONTINUITY_BASE_URL||'http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
+    await setLocalReviewedClock(reviewPage,localUrl,{monitor:'official-source-monitor.json'});await reviewPage.goto(process.env.CONTINUITY_BASE_URL||'http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
     await reviewPage.waitForFunction(()=>typeof sourceMonitorFetchedAt!=='undefined'&&sourceMonitorFetchedAt>0,{},{timeout:12000});
    }
    await reviewPage.locator('#q').fill(row.question);
@@ -83,7 +85,7 @@ try{
   }
   await noticePage.close();
   const crossPage=await browser.newPage({viewport:{width,height:900}});
-  await crossPage.goto(process.env.CONTINUITY_BASE_URL||'http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
+  await setLocalReviewedClock(crossPage,localUrl);await crossPage.goto(process.env.CONTINUITY_BASE_URL||'http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
   for(const [question,expected]of [['เงินกู้ฉุกเฉินกู้ได้ไหม',/หลักเกณฑ์ปัจจุบัน/],['ใช้คนค้ำไหม',/หุ้นที่ผู้กู้ชำระแล้ว/],['ดอกเบี้ยเท่าไร',/7\.50%/],['สมาคมฌาปนกิจสงเคราะห์',/เลือกเรื่องฌาปนกิจ/],['ผู้รับผลประโยชน์ต้องทำอย่างไร',/ผู้รับเงินสงเคราะห์สมาคมฌาปนกิจ/]]){
    await crossPage.locator('#q').fill(question);await crossPage.locator('#form').evaluate(el=>el.requestSubmit());
    const actual=await crossPage.locator('#out .body').innerText();assert.match(actual,expected,question+' actual cross-topic UI');

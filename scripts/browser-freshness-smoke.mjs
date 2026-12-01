@@ -1,3 +1,4 @@
+import {setLocalReviewedClock} from '../tests/helpers/browser-reviewed-clock.mjs';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright');
 import assert from 'node:assert/strict';
@@ -15,7 +16,7 @@ try{
   // Optional reviewed-state fixture isolates exact-rule regression from live detection.
   // Assertions and all source patterns are unchanged; live-state UI has its own gate.
   if(process.env.MEMBER_MONITOR_FIXTURE)await page.route('**/official-source-monitor.json',route=>route.fulfill({json:JSON.parse(fs.readFileSync(process.env.MEMBER_MONITOR_FIXTURE,'utf8'))}));
-  await page.goto(url,{waitUntil:'domcontentloaded'});
+  if(process.env.MEMBER_MONITOR_FIXTURE)await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'domcontentloaded'});
   const ask=async q=>{await page.locator('#homeBtn').click();await page.locator('#q').fill(q);await page.locator('#q').press('Enter');await page.waitForFunction(()=>!!document.querySelector('#out .body')?.textContent);return page.locator('#out .body').textContent();};
   assert.match(await ask('ตอนนี้กู้สามัญผ่อนได้กี่งวด'),/240 งวด/);pass++;
   assert.match(await ask('กู้ฉุกเฉิน ณ วันที่ 30 กันยายน 2569 ต้องเป็นสมาชิกกี่เดือน'),/6 เดือน/);pass++;

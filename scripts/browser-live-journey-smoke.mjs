@@ -1,3 +1,4 @@
+import {setLocalReviewedClock} from '../tests/helpers/browser-reviewed-clock.mjs';
 import fs from 'node:fs';import http from 'node:http';import path from 'node:path';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
 import {loadMemberEngine} from '../tests/helpers/load-member-engine.mjs';
 import {journeyMonitor,scenarios} from '../tests/live-monitor-member-journey.mjs';
@@ -10,7 +11,7 @@ try{for(const width of [390,1365]){
  // Local CI must exercise the same asynchronous state merge as Production.
  // Production mode never intercepts or replaces live monitor data.
  if(!process.env.MEMBER_APP_URL)await page.route('**/official-source-monitor.json',route=>route.fulfill({json:journeyMonitor(loadMemberEngine())}));
- await page.goto(url,{waitUntil:'domcontentloaded'});
+ await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'domcontentloaded'});
  const read=()=>page.locator('#out').textContent();
  const ask=async q=>{await page.locator('#homeBtn').click();await page.locator('#q').fill(q);await page.locator('#q').press('Enter');await page.locator('#out .body').waitFor();return read();};
  for(const [q,nextOrExpected,last]of scenarios){let text=await ask(q);

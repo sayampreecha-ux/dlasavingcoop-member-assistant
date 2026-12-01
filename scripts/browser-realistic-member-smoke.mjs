@@ -1,3 +1,4 @@
+import {setLocalReviewedClock} from '../tests/helpers/browser-reviewed-clock.mjs';
 import fs from 'node:fs';import http from 'node:http';import path from 'node:path';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
 import {realisticFixCases,completeLoanChoices} from '../tests/realistic-member-journey.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
@@ -7,7 +8,7 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});let p
 try{for(const width of [390,1365]){
  const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
  // Never replace the asynchronous official monitor, especially in Production.
- await page.goto(url,{waitUntil:'networkidle'});
+ await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'networkidle'});
  const body=()=>page.locator('#out .body').textContent();
  const ask=async q=>{await page.locator('#homeBtn').click();await page.locator('#q').fill(q);await page.locator('#q').press('Enter');await page.locator('#out .body').waitFor();return body();};
  for(const [q,domain,...checks]of realisticFixCases){const text=await ask(q);for(const p of checks)assert.match(text,p,q+' at '+width);assert.ok(await page.getByLabel('ตอบข้อมูลเพิ่มเติม',{exact:true}).isVisible());pass++;}

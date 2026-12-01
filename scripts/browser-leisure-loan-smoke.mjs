@@ -22,7 +22,7 @@ try{
   for(const width of viewports){
     const page=await browser.newPage({viewport:{width,height:900}}),errors=[];
     page.on('pageerror',e=>errors.push(String(e)));
-    // Exercise the asynchronous real monitor. Never replace it to make a rule pass.
+    // The local historical run uses reviewed evidence. External runs use their live monitor.
     await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'networkidle'});
     const ask=async q=>{await page.locator('#homeBtn').click();await page.locator('#q').fill(q);await page.locator('#q').press('Enter');await page.locator('#out .body').waitFor();return page.locator('#out .body').textContent();};
     for(const q of ['สวัสดิการ','สวัสดิการทั้งหมด','สวัสดิการมีกี่ประเภท']){

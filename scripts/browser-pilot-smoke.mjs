@@ -1,3 +1,4 @@
+import {setLocalReviewedClock} from '../tests/helpers/browser-reviewed-clock.mjs';
 import fs from 'node:fs';import http from 'node:http';import path from 'node:path';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {runLegacy69} from '../tests/legacy-line-69-runtime.mjs';
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const root=path.resolve(new URL('../',import.meta.url).pathname);let server,url=process.env.MEMBER_APP_URL;
@@ -10,7 +11,7 @@ try{
   // Optional reviewed-state fixture isolates exact-rule regression from live detection.
   // Assertions and all source patterns are unchanged; live-state UI has its own gate.
   if(process.env.MEMBER_MONITOR_FIXTURE)await page.route('**/official-source-monitor.json',route=>route.fulfill({json:JSON.parse(fs.readFileSync(process.env.MEMBER_MONITOR_FIXTURE,'utf8'))}));
-  await page.goto(url,{waitUntil:'domcontentloaded'});
+  if(process.env.MEMBER_MONITOR_FIXTURE)await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!globalThis.COOP_APP);
   // Wait for the asynchronous official-source refresh before capturing expected answers.
   await page.waitForFunction(()=>document.getElementById('q') && !document.getElementById('q').disabled);
