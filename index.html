@@ -561,15 +561,7 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
   }
   const approvalQuestion=q=>/(?:ผล(?:การ)?อนุมัติ|ผล(?:การ)?พิจารณา|คนกู้ผ่าน|รายชื่อ.*กู้ผ่าน|กู้.*ตัดเอกสาร|กู้สามัญ.*โอนวัน|เงินกู้.*ประกาศ|กู้สามัญ.*ประกาศ)/.test(q)&&
     /เงินกู้|กู้/.test(q);
-  function approvalAnswer(input,requestedId=null){
-    const q=norm(input);
-    if(!requestedId&&!approvalQuestion(q))return null;
-    const category=/ฉุกเฉิน/.test(q)?'emergency-loan':/พัฒนาคุณภาพชีวิต/.test(q)?'quality-of-life-loan':
-      /(?:เงินกู้สามัญ|กู้สามัญ)/.test(q)?'ordinary-loan':/สวัสดิการ/.test(q)?'welfare':
-      /ฌาปนกิจ/.test(q)?'funeral':/สมัครสมาชิก|อนุมัติสมาชิก/.test(q)?'membership':null;
-    const loan=/เงินกู้|กู้/.test(q);
-    let rows=approvalRecords.filter(x=>(!category||x.category===category)&&
-      (category||!loan||/loan/.test(x.category)));
+  function filterApprovalRound(rows,q){
     const monthAliases=[
       ['มกราคม','ม.ค.'],['กุมภาพันธ์','ก.พ.'],['มีนาคม','มี.ค.'],['เมษายน','เม.ย.'],
       ['พฤษภาคม','พ.ค.'],['มิถุนายน','มิ.ย.'],['กรกฎาคม','ก.ค.'],['สิงหาคม','ส.ค.'],
@@ -584,6 +576,18 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
       const prefix=yyyy+'-'+String(m+1).padStart(2,'0');
       rows=rows.filter(x=>day?x.cutOffDate===prefix+'-'+String(Number(day[1])).padStart(2,'0'):(x.cutOffDate||x.publishedAt||'').startsWith(prefix));
     }
+    return rows;
+  }
+  function approvalAnswer(input,requestedId=null){
+    const q=norm(input);
+    if(!requestedId&&!approvalQuestion(q))return null;
+    const category=/ฉุกเฉิน/.test(q)?'emergency-loan':/พัฒนาคุณภาพชีวิต/.test(q)?'quality-of-life-loan':
+      /(?:เงินกู้สามัญ|กู้สามัญ)/.test(q)?'ordinary-loan':/สวัสดิการ/.test(q)?'welfare':
+      /ฌาปนกิจ/.test(q)?'funeral':/สมัครสมาชิก|อนุมัติสมาชิก/.test(q)?'membership':null;
+    const loan=/เงินกู้|กู้/.test(q);
+    let rows=approvalRecords.filter(x=>(!category||x.category===category)&&
+      (category||!loan||/loan/.test(x.category)));
+    rows=filterApprovalRound(rows,q);
     rows.sort((a,b)=>Date.parse(b.publishedAt||b.cutOffDate||0)-Date.parse(a.publishedAt||a.cutOffDate||0));
     const match=requestedId?approvalRecords.find(x=>x.id===requestedId):rows[0];
     const official=loan?'https://www.dlasavingcoop.com/list.php?Category=loan':'https://www.dlasavingcoop.com/';
@@ -4183,7 +4187,7 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
       primary.splice(0,primary.length,...[authority?['📜 ระเบียบหุ้นทางการ',authority[1]]:null,bylawsLink,contact].filter(Boolean));
     }
     return {...r,actions:primary,extraActions:unique.filter(item=>!primary.includes(item))};
-  },paymentEntry,paymentNavigation,depositEntry,depositNavigation,smartDecision:(q,r)=>{const c=freshnessStatus(decisionGuardQuery(q,r));return c.allowed?smartDecision(q,r):F.lock(c,sourceRegistry);},continueDecision:(q,r)=>{const c=freshnessStatus(decisionGuardQuery(q,r));return c.allowed?continueDecision(q,r):F.lock(c,sourceRegistry);},personal,norm,contextualize,topicOf,conversationTurn,setApprovalIndex,freshnessStatus,applySourceMonitor,getSourceRegistry:()=>F.clone(sourceRegistry)};
+  },paymentEntry,paymentNavigation,depositEntry,depositNavigation,smartDecision:(q,r)=>{const c=freshnessStatus(decisionGuardQuery(q,r));return c.allowed?smartDecision(q,r):F.lock(c,sourceRegistry);},continueDecision:(q,r)=>{const c=freshnessStatus(decisionGuardQuery(q,r));return c.allowed?continueDecision(q,r):F.lock(c,sourceRegistry);},personal,norm,contextualize,topicOf,conversationTurn,setApprovalIndex,filterApprovalRound,freshnessStatus,applySourceMonitor,getSourceRegistry:()=>F.clone(sourceRegistry)};
 });
 
 </script>
@@ -4243,7 +4247,8 @@ function selectTrackingNotices(data,input){
  .filter(e=>isApproval||(/เอกสารสมัครสมาชิก/.test(q)?/เอกสาร.*ไม่ครบ|เอกสารมาไม่ครบ/.test(e.title||''):/รอบสมาชิก/.test(q)?/เอกสาร|รอบ|สมัครสมาชิก/.test(e.title||'')&&!approvalTitle(e):true))
  .filter(e=>!e.expiresAt||new Date(e.expiresAt)>new Date())
  .filter((e,i,a)=>a.findIndex(x=>x.directSourceUrl===e.directSourceUrl)===i);
- return filtered.sort((a,b)=>Date.parse(b.publishedAt||0)-Date.parse(a.publishedAt||0));
+ const matchingRound=isApproval?COOP_APP.filterApprovalRound(filtered,q):filtered;
+ return matchingRound.sort((a,b)=>Date.parse(b.publishedAt||0)-Date.parse(a.publishedAt||0));
 }
 
 function renderOrdinaryLoanCalculator(current,r){

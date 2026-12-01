@@ -29,10 +29,6 @@ try{
    const block=page.locator('.tracking-notices').first();
    const text=await block.innerText();
    assert.match(text,/พบประกาศผลอนุมัติเงินกู้สามัญ/);
-   assert.match(text,/ตัดเอกสาร 15 ต.ค. 2569/);
-   assert.match(text,/กำหนดรอบโอน 30 ต.ค. 2569/);
-   assert.match(text,/เริ่มงวดแรก พ.ย. 2569/);
-   assert.doesNotMatch(text,/ตัดเอกสาร 2026-10-15|กำหนดรอบโอน 2026-10-30/);
    assert.match(await block.locator('.notice-found-lead').innerText(),/ไม่สามารถยืนยันผลอนุมัติรายบุคคลหรือการโอนเงินสำเร็จ/);
    const more=block.locator('details.notice-more');
    const count=await page.evaluate(async()=>{const feed=await (await fetch('./data/current-events.json')).json();return selectTrackingNotices(feed,'ผลอนุมัติเงินกู้สามัญล่าสุด').length});
@@ -40,8 +36,17 @@ try{
    if(count>1){assert.equal(await more.evaluate(e=>e.open),false);await more.locator('summary').click();assert.equal(await more.evaluate(e=>e.open),true);
      assert.equal(await more.locator('a[href*="show.php?No="]').count(),Math.min(count-1,4),'all remaining notices accessible');}
    const links=await block.locator('a').evaluateAll(as=>as.map(a=>a.href));
-   assert.ok(links.includes('https://www.dlasavingcoop.com/show.php?No=4946'));
-   assert.ok(links.some(h=>h.startsWith('https://drive.google.com/file/d/')));
+   assert.ok(links[0]?.startsWith('https://www.dlasavingcoop.com/show.php?No='));
+   await page.locator('#q').fill('ผลอนุมัติเงินกู้สามัญ ตัดเอกสาร 15 ตุลาคม 2569');
+   await page.locator('#q').press('Enter');
+   const historical=page.locator('#out .tracking-notices');
+   await historical.locator('a[href*="show.php?No=4946"]').waitFor({timeout:20000});
+   const historicalText=await historical.innerText();
+   assert.match(historicalText,/ตัดเอกสาร 15 ต.ค. 2569/);
+   assert.match(historicalText,/กำหนดรอบโอน 30 ต.ค. 2569/);
+   assert.match(historicalText,/เริ่มงวดแรก พ.ย. 2569/);
+   assert.doesNotMatch(historicalText,/ตัดเอกสาร 2026-10-15|กำหนดรอบโอน 2026-10-30/);
+   assert.ok(await historical.locator('a[href^="https://drive.google.com/file/d/"]').count());
    await page.locator('#homeBtn').click();
    await page.locator('#q').fill('ติดตามผลและสถานะเอกสาร');await page.locator('#q').press('Enter');
    await page.locator('.reading-current .follow').first().waitFor({timeout:10000});
