@@ -1,3 +1,4 @@
+import {setLocalReviewedClock} from '../tests/helpers/browser-reviewed-clock.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -76,7 +77,7 @@ const openCalculatorPopup=async(page,link,width,entry)=>{
 try{for(const width of [390,1365]){
  const page=await browser.newPage({viewport:{width,height:900}}),errors=[];
  page.on('pageerror',e=>errors.push(String(e)));
- await page.goto(process.env.MEMBER_APP_URL||'http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
+ await setLocalReviewedClock(page,process.env.MEMBER_APP_URL||'http://127.0.0.1:'+server.address().port);await page.goto(process.env.MEMBER_APP_URL||'http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
  check(width+' home has no calculator',0,await page.locator('[data-ordinary-loan-calculator]').count());
  check(width+' first main menu remains shares','หุ้นและทุนเรือนหุ้น',await page.locator('#home .grid > button').first().getAttribute('data-q'));
  check(width+' unique homepage assessment',1,await page.locator('#home [data-q="ทดลองคำนวณเงินกู้"]').count());

@@ -1,0 +1,343 @@
+name: Member assistant validation (no deployment)
+on:
+  push:
+    branches: [fix/share-menu-member-portal]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  member-answer-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Approval announcement retrieval regression
+        if: success() || failure()
+        run: node tests/approval-announcements.mjs
+      - name: Remaining QA T07 T13 T15 behavioral gate
+        if: success() || failure()
+        run: node tests/remaining-qa-t07-t13-t15.mjs
+      - name: Generate unapproved semantic review candidate
+        run: node scripts/generate-semantic-review-candidate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: semantic-110-review-candidate
+          path: review-evidence/semantic-110-candidate.json
+          if-no-files-found: error
+      - name: Complete release gate including 69 executable records
+        if: success() || failure()
+        env:
+          RELEASE_REPORT_PATH: release-report.json
+        run: node scripts/verify-release.mjs
+      - name: Leisure loan current rules, follow-ups and monitor safety
+        if: success() || failure()
+        run: node tests/helpers/run-historical-suite.mjs tests/leisure-loan-acceptance.mjs
+      - name: Synthetic privacy adversarial 10 cases
+        if: success() || failure()
+        run: node tests/privacy-adversarial-10.mjs
+      - name: Member answer engine
+        if: success() || failure()
+        run: node tests/helpers/run-historical-suite.mjs tests/e2e-member-answer-engine.mjs
+      - name: Real member simulation
+        if: success() || failure()
+        run: node tests/helpers/run-historical-suite.mjs tests/real-member-simulation.mjs
+      - name: Full 11-domain sequential conversation diagnostic (110 turns)
+        if: success() || failure()
+        run: node tests/helpers/run-historical-suite.mjs tests/full-conversation-continuity-diagnostic.mjs
+      - name: Semantic chained-loan welfare scholarship acceptance
+        if: success() || failure()
+        run: node tests/helpers/run-historical-suite.mjs tests/full-conversation-semantic-acceptance.mjs
+      - name: Exact runtime full-answer and source parity with 110-case manual review
+        if: success() || failure()
+        run: node tests/helpers/run-historical-suite.mjs tests/semantic-110-review-contract.mjs
+      - name: Scoped 26-case conversational routing semantic regression
+        if: success() || failure()
+        run: node tests/helpers/run-historical-suite.mjs tests/scoped-conversation-routing-20261024.mjs
+      - name: Membership signed-form public answer and privacy regression
+        if: success() || failure()
+        run: node tests/helpers/run-historical-suite.mjs tests/membership-primary-form-20261025.mjs
+      - name: Scoped loan procedure and public notice semantic regression
+        if: success() || failure()
+        run: node tests/helpers/run-historical-suite.mjs tests/scoped-procedure-and-notice-20261024.mjs
+      - name: PR167 funeral 60-case official-evidence semantic regression
+        if: success() || failure()
+        run: node tests/funeral-facets-semantic-20261024.mjs
+      - name: Validate cooperative coverage gate
+        if: success() || failure()
+        run: |
+          node - <<'NODE'
+          const fs=require('fs');
+          const c=JSON.parse(fs.readFileSync('data/cooperative-rule-coverage.json','utf8'));
+          if(c.domains.length < 40) throw new Error('cooperative domain coverage incomplete');
+          if(!c.evidenceExpansion?.educationLoanForm || !c.evidenceExpansion?.disasterLoanForm || !c.evidenceExpansion?.funeralAssociationBylaws) throw new Error('new primary evidence registry incomplete');
+          if(c.evidenceExpansion.funeralAssociationBylaws.status.includes('VERIFIED_CURRENT')) throw new Error('funeral bylaws must remain version-locked until amendment check');
+          const ids=new Set(c.domains.map(x=>x.id));
+          for(const id of ['ordinaryLoan','emergencyLoan','specialLoan','shares','memberDeposits','memberWelfare','funeralAssociation','membership','resignation','debtRestructuring','debtCompromise','budget','generalMeeting','procurement','staff','itControl']){
+            if(!ids.has(id)) throw new Error('missing cooperative domain '+id);
+          }
+          for(const d of c.domains) if(!d.status) throw new Error('domain without evidence status: '+d.id);
+          NODE
+      - name: OpenChat real-member gold regression
+        if: success() || failure()
+        run: node tests/helpers/run-historical-suite.mjs tests/openchat-gold-regression.mjs
+      - name: Validate all 69 real legacy LINE questions
+        if: success() || failure()
+        run: node tests/validate-legacy-line-69.cjs
+      - name: Validate legacy LINE acceptance contract
+        if: success() || failure()
+        run: node -e "const x=require('./tests/legacy-line-69-acceptance.json'); if(x.sourceRecordCount!==69) process.exit(1); if(!x.requirements||x.requirements.length<6) process.exit(1); console.log('legacy LINE acceptance contract OK:',x.sourceRecordCount)"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-report-member-answer-regression
+          path: release-report.json
+          if-no-files-found: error
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test runtime
+        timeout-minutes: 12
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install chromium
+          node -e "(async()=>{const b=await require('playwright').chromium.launch({headless:true,args:['--no-sandbox']});const p=await b.newPage();await p.goto('about:blank');await b.close();console.log('CHROMIUM_LAUNCH_PASS')})().catch(e=>{console.error(e);process.exit(1)})"
+      - name: Thai member guide UX mobile and desktop
+        if: success() || failure()
+        run: node scripts/browser-member-guide-smoke.mjs
+      - name: Funeral facets real UI semantic QA (60 per viewport)
+        if: success() || failure()
+        run: node scripts/browser-funeral-facets-20261024.mjs
+      - name: Run every release regression suite
+        if: success() || failure()
+        env:
+          RELEASE_REPORT_PATH: release-report.json
+        run: node scripts/verify-release.mjs
+      - name: Three loan products mobile and desktop
+        if: success() || failure()
+        run: node scripts/browser-loan-product-scope.mjs
+      - name: Real UI multi-turn acceptance mobile and desktop
+        if: success() || failure()
+        run: node scripts/browser-continuity-ui-acceptance.mjs
+      - name: Upload full 110-turn browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: continuity-110-evidence
+          path: continuity-110-evidence/
+          if-no-files-found: error
+      - name: Upload loan product scope evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: loan-product-scope-evidence
+          path: loan-product-scope-evidence/
+          if-no-files-found: error
+      - name: Loan scenario acceptance on mobile and desktop
+        if: success() || failure()
+        run: node scripts/browser-loan-scenarios-smoke.mjs
+      - name: Independent leisure browser diagnostic - mobile 390px
+        if: success() || failure()
+        env:
+          LEISURE_VIEWPORT_WIDTH: '390'
+          LEISURE_SCREENSHOT_DIR: browser-diagnostics
+        run: node scripts/browser-leisure-loan-smoke.mjs
+      - name: Independent leisure browser diagnostic - desktop 1365px
+        if: success() || failure()
+        env:
+          LEISURE_VIEWPORT_WIDTH: '1365'
+          LEISURE_SCREENSHOT_DIR: browser-diagnostics
+        run: node scripts/browser-leisure-loan-smoke.mjs
+      - name: Upload independent browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: leisure-independent-browser-diagnostics
+          path: browser-diagnostics/
+          if-no-files-found: warn
+      - name: Verify live official news ingestion
+        if: success() || failure()
+        run: node scripts/verify-live-news-ingestion.mjs
+      - name: Latest news browser mobile and desktop
+        if: success() || failure()
+        run: node scripts/browser-latest-news-acceptance.mjs
+      - name: Approval announcements browser mobile and desktop
+        if: success() || failure()
+        run: node scripts/browser-approval-announcements.mjs
+      - name: Mobile approval UI and Thai dates
+        if: success() || failure()
+        run: node scripts/browser-mobile-approval-ui.mjs
+      - name: Upload latest news acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr154-news-final-acceptance
+          path: news-browser-evidence/
+          if-no-files-found: error
+      - name: Real browser Pilot regression on mobile and desktop
+        if: success() || failure()
+        run: node scripts/browser-all-acceptance.mjs
+      - name: PR136 scoped member answer acceptance
+        if: success() || failure()
+        run: node scripts/browser-pr136-release-acceptance.mjs
+      - name: Upload PR136 member answer evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr136-member-answer-acceptance
+          path: pr136-browser-evidence/
+          if-no-files-found: error
+
+      - name: Share-backed loan primary rules UI acceptance
+        if: success() || failure()
+        run: node scripts/browser-share-backed-loan-smoke.mjs
+      - name: Upload share-backed loan browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: share-backed-loan-browser-evidence
+          path: share-loan-browser-evidence/
+          if-no-files-found: error
+
+      - name: Debt-specific loan UI acceptance
+        if: success() || failure()
+        run: node scripts/browser-debt-specific-loans-smoke.mjs
+      - name: Upload debt-specific loan browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debt-specific-loan-browser-evidence
+          path: debt-loan-browser-evidence/
+          if-no-files-found: error
+
+      - name: Upload loan scenario browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: loan-scenario-browser-evidence
+          path: loan-scenario-browser-evidence/
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-report-e2e
+          path: release-report.json
+          if-no-files-found: error
+  share-kb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/share-rules-2569.mjs
+      - run: node tests/regression.mjs
+        if: success() || failure()
+
+  static-browser-release:
+    timeout-minutes: 40
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Release gate before deployment
+        if: success() || failure()
+        env:
+          RELEASE_REPORT_PATH: release-report.json
+        run: node scripts/verify-release.mjs
+      - name: Install browser test runtime
+        if: success() || failure()
+        timeout-minutes: 12
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install chromium
+          node -e "(async()=>{const b=await require('playwright').chromium.launch({headless:true,args:['--no-sandbox']});const p=await b.newPage();await p.goto('about:blank');await b.close();console.log('CHROMIUM_LAUNCH_PASS')})().catch(e=>{console.error(e);process.exit(1)})"
+      - name: Browser release gate
+        if: success() || failure()
+        run: |
+          failures=0
+          node scripts/browser-loan-scenarios-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-ordinary-calculator-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-debt-specific-loans-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-share-backed-loan-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-share-navigation-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-leisure-loan-smoke.mjs || failures=$((failures+1))
+          MEMBER_MONITOR_FIXTURE=data/official-source-registry.json node scripts/browser-pilot-smoke.mjs || failures=$((failures+1))
+          MEMBER_MONITOR_FIXTURE=data/official-source-registry.json node scripts/browser-freshness-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-live-journey-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-answer-first-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-education-disaster-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-realistic-member-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-evidence-quality-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-member-language-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-special-deposit-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-special-deposit-acceptance-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-special-deposit-authority.mjs || failures=$((failures+1))
+          node scripts/browser-special-deposit-mass-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-deposit-navigation-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-deposit-entry-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-private-deposit-balance-smoke.mjs || failures=$((failures+1))
+          node scripts/browser-member-tracking-smoke.mjs || failures=$((failures+1))
+          exit "$((failures > 0))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-report-static-browser-release
+          path: release-report.json
+          if-no-files-found: error
+  official-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Refresh candidate news without publishing
+        run: |
+          mkdir -p review-evidence
+          cp data/current-events.json review-evidence/current-events-before.json
+          node scripts/update-current-events.mjs
+          node tests/current-events.mjs
+          cp data/current-events.json review-evidence/current-events-after.json
+          git diff -- data/current-events.json > review-evidence/current-events.diff
+      - name: Detect official document changes without publishing
+        if: success() || failure()
+        run: |
+          node scripts/sync-official-sources.mjs --curl
+          node scripts/run-impacted-regression.mjs
+          node scripts/validate-source-monitor.mjs
+          git diff --exit-code -- data/official-rule-master.json index.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-review-candidates
+          path: |
+            review-evidence/
+            docs/official-source-sync-report.json
+            docs/impacted-regression.json
+          if-no-files-found: error

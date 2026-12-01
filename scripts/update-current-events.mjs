@@ -371,9 +371,18 @@ for(const item of approvalCandidates.slice(0,120)){
   const record=await approvalRecord(item);
   if(record)approvalIndex.push(record);
 }
-// A temporary source outage must not erase previously verified public metadata.
-if(!approvalIndex.length && Array.isArray(existing.approvalIndex)){
-  approvalIndex.push(...existing.approvalIndex);
+// Preserve previously verified historical records even during partial discovery
+// or detail-fetch failures. Never refresh timestamps for retained records.
+const refreshedApprovalIds=new Set(approvalIndex.map(record=>record.id));
+if(Array.isArray(existing.approvalIndex)){
+  for(const record of existing.approvalIndex){
+    if(!record?.id || refreshedApprovalIds.has(record.id))continue;
+    if(record.contentKind!=='APPROVAL_ANNOUNCEMENT'||record.rulePromotion!==false||
+       record.sourceState!=='DIRECT_VERIFIED'||!directOfficialDetail(record.url)||
+       record.directSourceUrl!==record.url)continue;
+    approvalIndex.push(record);
+    refreshedApprovalIds.add(record.id);
+  }
 }
 
 let candidates=allCandidates

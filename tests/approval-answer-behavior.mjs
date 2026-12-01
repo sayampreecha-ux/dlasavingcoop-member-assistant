@@ -1,6 +1,8 @@
+import {installReviewedFixtureClock} from './helpers/reviewed-fixture-clock.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+installReviewedFixtureClock();
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
 const noop=()=>{};

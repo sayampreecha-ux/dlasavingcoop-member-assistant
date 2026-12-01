@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import F from '../scripts/official-freshness.js';
+const r=JSON.parse(fs.readFileSync(new URL('../data/official-source-registry.json',import.meta.url),'utf8'));
+const check=new Date(Math.min(...r.monitors.map(m=>Date.parse(m.lastSuccessfulCheck))));
+const stale=new Date(check.getTime()+(r.policy.maxIndexAgeHours+1)*3600000);
+assert.equal(F.gate(r,'กู้สามัญ',{now:stale}).allowed,false,'expired evidence must stay locked');
+assert.equal(F.gate(r,'กู้สามัญ',{now:stale}).reason,'STALE_SOURCE');
+assert.equal(F.gate(r,'ยอดหุ้นของผม',{now:stale,personal:true}).allowed,true);
+console.log('PASS: stale-source boundary and private handoff');

@@ -130,7 +130,7 @@ export async function sync(registry,{fetcher=fetch,now=new Date().toISOString(),
  for(const doc of candidates.slice(0,maxDocumentChecks)){
   try{
    const id=new URL(doc.originalUrl).pathname.match(/\/file\/d\/([^/]+)/)[1];
-   const r=await fetchResource('https://drive.google.com/uc?export=download&id='+id,{fetcher,headers:doc.etag?{'if-none-match':doc.etag}:{}});
+   const r=await fetchResource('https://drive.usercontent.google.com/download?id='+id+'&export=download',{fetcher,headers:doc.etag?{'if-none-match':doc.etag}:{}});
    if(r.unchanged)unchanged++;
    else{
     if(new TextDecoder().decode(r.bytes.slice(0,5))!=='%PDF-')throw Error('Attachment is not a PDF; login/HTML cannot verify evidence');

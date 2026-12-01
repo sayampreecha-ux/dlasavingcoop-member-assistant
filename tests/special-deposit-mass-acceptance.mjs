@@ -1,8 +1,6 @@
+import {fileURLToPath} from 'node:url';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-new Function(scripts[0])();new Function(scripts[1])();
 export const depositCases=[
  ['เปิดบัญชีฝากพิเศษขั้นต่ำกี่บาท',/500 บาท/,/7196/],
  ['ฝากพิเศษดอกเบี้ยปัจจุบันเท่าไร',/3\.25%/,/ยังไม่ได้ยืนยัน|ไม่ยืนยันว่าเป็นอัตราปัจจุบัน/],
@@ -24,7 +22,13 @@ export const depositCases=[
  ['ถอนฝากพิเศษค่าธรรมเนียมขั้นต่ำกี่บาท',/100 บาท/,/1%/],
  ['เปิดบัญชีฝากพิเศษกี่วันได้เล่ม',/ยังไม่ยืนยัน/,/สถานะจัดส่ง/]
 ];
-for(const [q,...patterns] of depositCases){const r=globalThis.COOP_APP.answer(q);const text=[r.answer,...r.details||[]].join('\n');for(const p of patterns)assert.match(text,p,q);}
-assert.equal(globalThis.COOP_APP.answer(depositCases[6][0]).intent,'deposit_collateral_release');
-for(const q of [depositCases[7][0],depositCases[8][0],depositCases[9][0]])assert.equal(globalThis.COOP_APP.answer(q).decision,'SAFE_HANDOFF',q);
-console.log('SPECIAL DEPOSIT ACCEPTANCE: '+depositCases.length+' cases PASS');
+if(process.argv[1]===fileURLToPath(import.meta.url)){
+ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+ new Function(scripts[0])();new Function(scripts[1])();
+ for(const [q,...patterns] of depositCases){const r=globalThis.COOP_APP.answer(q);const text=[r.answer,...r.details||[]].join('\n');for(const p of patterns)assert.match(text,p,q);}
+ assert.equal(globalThis.COOP_APP.answer(depositCases[6][0]).intent,'deposit_collateral_release');
+ for(const q of [depositCases[7][0],depositCases[8][0],depositCases[9][0]])assert.equal(globalThis.COOP_APP.answer(q).decision,'SAFE_HANDOFF',q);
+ console.log('SPECIAL DEPOSIT ACCEPTANCE: '+depositCases.length+' cases PASS');
+
+}
