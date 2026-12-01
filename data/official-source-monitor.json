@@ -439,7 +439,7 @@
         "welfare"
       ],
       "lastCheckedAt": "2026-12-01T02:33:55.362Z",
-      "lastContentCheck": "2026-10-06T01:53:18.800Z",
+      "lastContentCheck": "2026-12-01T09:01:22.979Z",
       "status": "CURRENT",
       "mayAffectRules": false,
       "review": {
@@ -468,7 +468,7 @@
         "welfare"
       ],
       "lastCheckedAt": "2026-12-01T02:33:55.362Z",
-      "lastContentCheck": "2026-10-06T01:53:18.800Z",
+      "lastContentCheck": "2026-12-01T09:01:22.986Z",
       "status": "CURRENT",
       "mayAffectRules": false,
       "review": {
@@ -3310,7 +3310,7 @@
         "debtRestructuringLoanCurrent"
       ],
       "contentHash": "3d80be1dff1129ab6c27f907c2a7a95d7e4b874a16b6c5f5474b948b5b018f41",
-      "lastContentCheck": "2026-10-07T23:27:38.571Z",
+      "lastContentCheck": "2026-12-01T09:01:22.987Z",
       "metadataReview": {
         "documentRole": "CURRENT_LOAN_CRITERIA",
         "primaryBytesVerified": true,
@@ -3323,7 +3323,8 @@
       },
       "indexFingerprints": {
         "ordinary": "a10ffcc8248c50c72faf09d0f3823424e37e4236bc3db109ef1fe1fb3a90126a"
-      }
+      },
+      "contentError": null
     },
     {
       "id": "doc-c4ec70e384c890ae62c7",
