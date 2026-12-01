@@ -698,9 +698,9 @@
       ],
       "status": "CURRENT",
       "mayAffectRules": false,
-      "contentHash": "d81e6388c3609c0a36ebc5984c031cf3c6b3c210db6888ec3a734ac8be502a18",
+      "contentHash": "7bd6b7c40c0b0672a63b03f50f48fd93e1fe20968b06e424c254cc5f8c7f865d",
       "lastCheckedAt": "2026-10-06T01:39:19.895Z",
-      "lastContentCheck": "2026-10-06T01:33:29.384829Z",
+      "lastContentCheck": "2026-12-01T09:01:22.987Z",
       "review": {
         "primaryVerified": true,
         "clauses": [
@@ -5990,7 +5990,7 @@
         "formDocumentId": "doc-60aa0e2f4a3ac1b0ce8d",
         "formSha256": "12a351bca0142f611b6e2ea666277bd255fd627b51fb44abc627a9f8eeb6aa6b",
         "label": "กู้ในฐานะผู้ค้ำประกัน",
-        "interestRatePercent": 2.0,
+        "interestRatePercent": 2,
         "interestClause": "2.6(2)",
         "interestPatronageRefund": false,
         "membershipMinMonths": 6,
