@@ -365,7 +365,7 @@
         "ordinaryLoan"
       ],
       "lastCheckedAt": "2026-12-01T02:33:55.362Z",
-      "lastContentCheck": "2026-10-06T01:33:29.384829Z",
+      "lastContentCheck": "2026-12-01T04:28:14.636Z",
       "status": "CURRENT",
       "mayAffectRules": false,
       "review": {
@@ -384,7 +384,8 @@
         "reviewedLinkFingerprints": [
           "4cc32e4ef6d517d3f8f7ef96513adc4edfc2a774f3bc3726736e0030a201e93e"
         ]
-      }
+      },
+      "contentError": null
     },
     {
       "id": "doc-c58ca7ed07fd0cdff56c",
@@ -1263,7 +1264,8 @@
         "procedure": "0228a2dde55a67df3f157388cba1f378c8e0a22e56b7c98bc4f32da4e4fefa69"
       },
       "contentHash": "e91923e3bf4006173911383df9891cdc7cd88285ff22fd02691ee1d85dfb9c64",
-      "lastContentCheck": "2026-10-06T18:28:17.231Z"
+      "lastContentCheck": "2026-12-01T04:28:14.636Z",
+      "contentError": null
     },
     {
       "id": "doc-4510c4fa1d9e18f4bfb9",
