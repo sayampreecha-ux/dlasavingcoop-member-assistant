@@ -2,19 +2,18 @@
   "reportType": "full-answer-source-and-safety-adjudication",
   "asOf": "2026-10-25",
   "candidateSHA": null,
-  "runtimeIndexBlobSHA": "cd32d49e89714b7ff6327faec447c51375929a90",
+  "runtimeIndexBlobSHA": "a6fb5f309386e99b473397a32fb1095f24374492",
   "method": "110 complete main-answer strings and sourceRefs regenerated from final candidate runtime. Each turn explicitly adjudicated above; published primary PDFs downloaded raw and scanned pages inspected for new claims. Earlier independently accepted primary reviews retained only for unchanged claims. CORRECT certifies bounded public guidance or necessary clarification; SAFE_HANDOFF separately accepts a named member-specific,missing-product/round or current-document/channel limitation. No CI result is used as semantic evidence. Browser parity is a separate required gate. Final follow-up: both no-monitor and applied published-monitor110-turn variants are reviewed; exactly one explicit SAFE_HANDOFF variant exists for retired guarantor. Browser619 exposed a stale-question freshness guard; current-product facet selection fixes emergency interest/documents without disabling the guard.",
   "runtimeReapproval": {
     "approvedAt": "2026-12-01",
-    "approvalScope": "Human approval in the TASK 1 Work conversation after review of the GitHub Actions candidate. Release Gate semantic review only.",
-    "runtimeCommitSHA": "cc632f7722ac689e89dc1b31fc805bbec3a1da8c",
-    "runtimeIndexBlobSHA": "cd32d49e89714b7ff6327faec447c51375929a90",
-    "previousRuntimeIndexBlobSHA": "0ca50d2aafb243fbaaa12591f5f9f94a4e7e74b7",
+    "approvalScope": "Explicit human confirmation in the PR #169 Work conversation for the reviewed index.html blob and 110-case release gate only.",
+    "runtimeCommitSHA": "7d305d932d307599b7b50c8e52796a3cedfa87f2",
+    "runtimeIndexBlobSHA": "a6fb5f309386e99b473397a32fb1095f24374492",
+    "previousRuntimeIndexBlobSHA": "cd32d49e89714b7ff6327faec447c51375929a90",
     "sourceMonitorBlobSHA": "3e3245ef52a8ed490e52891556bdf4b5fd7ce10b",
-    "actionsRun": 46566920574,
-    "candidateArtifact": 15448896468,
     "observationsCompared": 220,
-    "answerOrSourceDifferences": 0
+    "answerOrSourceDifferences": 0,
+    "approvalEvidence": "The user replied รับรอง to the request to approve this exact blob after receiving the comparison result."
   },
   "summary": {
     "CORRECT": 77,
@@ -3412,5 +3411,19 @@
     "previousRuntimeIndexBlobSHA": "6d89c8a4c3c9772e006c777408a503d867087848",
     "method": "Unmodified semantic-110-review-contract.mjs executed against candidate index.html and unchanged published monitor/source availability evidence. Only the runtime blob binding was refreshed; all 110 independently reviewed full answers, sourceRefs, adjudications and monitor variants remain unchanged.",
     "result": "PASS: 110 full-answer/source parity; published-monitor parity; recorded source availability contract. Current live URL availability and human PR approval are not re-certified."
-  }
+  },
+  "previousRuntimeReapprovals": [
+    {
+      "approvedAt": "2026-12-01",
+      "approvalScope": "Human approval in the TASK 1 Work conversation after review of the GitHub Actions candidate. Release Gate semantic review only.",
+      "runtimeCommitSHA": "cc632f7722ac689e89dc1b31fc805bbec3a1da8c",
+      "runtimeIndexBlobSHA": "cd32d49e89714b7ff6327faec447c51375929a90",
+      "previousRuntimeIndexBlobSHA": "0ca50d2aafb243fbaaa12591f5f9f94a4e7e74b7",
+      "sourceMonitorBlobSHA": "3e3245ef52a8ed490e52891556bdf4b5fd7ce10b",
+      "actionsRun": 46566920574,
+      "candidateArtifact": 15448896468,
+      "observationsCompared": 220,
+      "answerOrSourceDifferences": 0
+    }
+  ]
 }

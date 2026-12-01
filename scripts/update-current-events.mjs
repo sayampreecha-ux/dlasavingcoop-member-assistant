@@ -184,7 +184,7 @@ function prettyDate(iso){
 }
 
 async function fetchText(url){
-  const r=await fetch(url,{headers:{'user-agent':'DLASavingCoop-Member-Assistant/1.0 (+official monitoring)'}});
+  const r=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{'user-agent':'DLASavingCoop-Member-Assistant/1.0 (+official monitoring)'}});
   if(!r.ok) throw new Error(`${r.status} ${url}`);
   return await r.text();
 }
@@ -366,11 +366,15 @@ async function approvalRecord(item){
   });
 }
 const approvalCandidates=allCandidates.filter(x=>approvalCategory(x.title)&&directOfficialDetail(x.url));
-const approvalIndex=[];
-for(const item of approvalCandidates.slice(0,120)){
-  const record=await approvalRecord(item);
-  if(record)approvalIndex.push(record);
+async function fetchDetails(items, load){
+  const results=[];
+  const batchSize=8;
+  for(let offset=0;offset<items.length;offset+=batchSize){
+    results.push(...await Promise.all(items.slice(offset,offset+batchSize).map(load)));
+  }
+  return results;
 }
+const approvalIndex=(await fetchDetails(approvalCandidates.slice(0,120),approvalRecord)).filter(Boolean);
 // Preserve previously verified historical records even during partial discovery
 // or detail-fetch failures. Never refresh timestamps for retained records.
 const refreshedApprovalIds=new Set(approvalIndex.map(record=>record.id));
@@ -398,12 +402,10 @@ const recentCandidates=allCandidates
   .sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt))
   .slice(0,15);
 
-const enriched=[];
-for(const item of candidates) enriched.push(await enrich(item));
+const enriched=await fetchDetails(candidates,enrich);
 const enrichedById=new Map(enriched.map(x=>[x.id,x]));
 const recentEnriched=[];
-for(const item of recentCandidates){
-  const record=enrichedById.get(item.id)||await enrich(item);
+for(const record of await fetchDetails(recentCandidates,item=>enrichedById.get(item.id)||enrich(item))){
   if(record.contentKind==='NEWS' && record.publishedAt &&
      (!record.expiresAt||new Date(record.expiresAt)>now) &&
      directOfficialDetail(record.url)) recentEnriched.push(withSourceMetadata(record));

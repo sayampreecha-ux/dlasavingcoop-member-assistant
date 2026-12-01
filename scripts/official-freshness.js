@@ -119,6 +119,8 @@
   }
   function documentScope(doc,text=''){
     const declared=[...new Set([...(doc.affects||[]),...(doc.affectedRuleIds||[]).map(x=>debtRules[x]).filter(Boolean),...((doc.affectedRuleIds||[]).includes('shareBackedLoanCurrent')?['shareBackedLoan']:[])])];
+    // A dividend payment notice does not change share capital or loan eligibility rules.
+    if(declared.includes('dividendPatronage')&&declared.every(domain=>domain==='shares'||domain==='dividendPatronage')&&/การจ่ายเงินปันผล.*เงินเฉลี่ยคืน/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length)return ['dividendPatronage'];
     const titledDebt=debtLoanProduct(doc.title||'');if(titledDebt)declared.push(debtRules[titledDebt]);
     const debtProduct=debtLoanProduct(text),debtDomain=debtRules[debtProduct];
     if(debtProduct&&doc.metadataReview?.documentRole==='APPLICATION_FORM'&&declared.includes(debtDomain)&&!/เอกสาร|หลักฐาน|แบบ|ยื่น|ขั้นตอน/.test(text))return [];

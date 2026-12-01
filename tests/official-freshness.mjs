@@ -95,3 +95,11 @@ await check('removed primary link records unverified successor without promoting
  assert.equal(changed.replacementCandidates[0].verifiedEquivalent,false);
  assert.equal(result.registry.ruleVersions.length,registry.ruleVersions.length);
 });
+
+await check('dividend payment notice retains its lock without blocking unrelated loan eligibility',()=>{
+ const r=fresh();
+ r.documents=[{id:'dividend-notice',title:'กำหนดแนวทางการจ่ายเงินปันผลหุ้นและเงินเฉลี่ยคืน ประจำปีบัญชี 2569',affects:['shares','dividendPatronage'],status:'PENDING',mayAffectRules:true}];
+ assert.equal(F.gate(r,'กู้ฉุกเฉินได้ไหม',{now}).allowed,true);
+ assert.equal(F.gate(r,'กู้เพื่อการศึกษาได้ไหม',{now}).allowed,true);
+ assert.equal(F.gate(r,'เงินปันผลและเงินเฉลี่ยคืน',{now}).reason,'PENDING_DOCUMENT');
+});
