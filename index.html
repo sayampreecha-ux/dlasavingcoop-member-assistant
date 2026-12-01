@@ -3935,6 +3935,17 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
     }
     if(!check.allowed&&/ค้ำ/.test(q)&&!loanProduct(q))return res('guarantor_center','เป็นผู้ค้ำประกันของเงินกู้ประเภทใดครับ? ต้องแยกประเภทก่อนตรวจคุณสมบัติผู้ค้ำประกันและผลของการเกษียณ ขณะนี้หลักฐานยังไม่ผ่านการยืนยัน จึงล็อกคำตอบเชิงสิทธิไว้ก่อน ไม่ใช้หลักเกณฑ์เงินกู้คนละประเภทแทนกัน',{decision:'EVIDENCE_LOCK',requiredFact:'loanProduct',followups:['กู้สามัญ','กู้ฉุกเฉิน','กู้เคหะ','กู้พัฒนาคุณภาพชีวิต'],actions:[['ตรวจประเภทสัญญาของตนเอง',S.memberPortal],['ติดต่อเจ้าหน้าที่',S.contact]],sources:[src('ช่องทางติดต่อทางการ',S.contact)]});
     if(!check.allowed){const locked=F.lock(check,sourceRegistry),product=loanProduct(q);
+      if(/^(?:ปันผลปี (?:69|2569)|เงินปันผลและเงินเฉลี่ยคืน)$/.test(q)){
+        const sources=[
+          src('ประกาศแนวทางจ่ายเงินปันผลและเงินเฉลี่ยคืน ปีบัญชี 2569','https://www.dlasavingcoop.com/show.php?No=4918'),
+          src('ประกาศหักเบี้ยประกันชีวิตจากเงินปันผลและเงินเฉลี่ยคืน','https://www.dlasavingcoop.com/show.php?No=4953')
+        ];
+        return {...locked,
+          answer:'ให้เปิดประกาศจ่ายเงินปีบัญชี 2569 เพื่อดูว่าต้องส่งแบบแจ้งขอรับเงินหรือไม่ เช่น รับเงินครั้งแรก เปลี่ยนบัญชี ใช้เงินชำระหนี้ หรือฝากเข้าบัญชีออมทรัพย์พิเศษ กำหนดส่งไปรษณีย์ตามประกาศคือ 30 กันยายน 2569 หากพ้นกำหนด ให้สอบถามสหกรณ์ก่อนยื่น หากต้องการตรวจเรื่องหักเบี้ยประกัน ให้เปิดประกาศหักเบี้ยและตรวจรายการของตนเองผ่านระบบสมาชิก ระบบยังไม่ยืนยันอัตรา วันจ่าย ยอดรับเงิน หรือรายการหักเฉพาะรายครับ',
+          details:['ไม่ต้องส่งเลขบัญชี เลขสมาชิก รหัสผ่าน PIN หรือ OTP ในแชต'],
+          actions:[...sources.map(({title,url})=>[title,url]),['เข้าระบบสมาชิก',S.memberPortal],['ติดต่อสหกรณ์',S.contact]],
+          sources};
+      }
       const url=product?({ordinaryLoanCurrent:S.ordinaryLoanForms,emergencyLoanCurrent:S.emergencyLoan,qualityOfLifeCurrent:S.specialLoanForms,specialHousingCurrent:S.specialLoanForms,redeemMortgageCurrent:S.specialLoanForms,education:S.educationLoan,disaster:S.disasterLoan})[product]:/สวัสดิการ|น้ำท่วม|ไฟไหม้/.test(q)?S.welfareForms:null;
       if(url){
         // Evidence Lock must remain active, but a verified topic index is safe navigation.
