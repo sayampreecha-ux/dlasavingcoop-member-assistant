@@ -93,6 +93,11 @@ jobs:
       - name: Real browser Pilot regression on mobile and desktop
         if: success() || failure()
         run: node scripts/browser-all-acceptance.mjs
+      - name: Temporary live Production Pilot diagnostic (row 16)
+        if: github.event_name == 'pull_request' && github.head_ref == 'debug/pilot-row16-route-diagnostic-20261202'
+        env:
+          MEMBER_APP_URL: https://sayampreecha-ux.github.io/dlasavingcoop-member-assistant/
+        run: node scripts/browser-pilot-smoke.mjs
       - name: PR136 scoped member answer acceptance
         if: success() || failure()
         run: node scripts/browser-pr136-release-acceptance.mjs
