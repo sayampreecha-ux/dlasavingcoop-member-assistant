@@ -39,6 +39,14 @@ try {
  assert.equal(locked.answer('กู้สามัญใหม่ต้องหักกลบกู้เคหะด้วยไหม').decision,'EVIDENCE_LOCK');
  assert.equal(locked.answer('กู้สามัญปรับโครงสร้างหนี้ต้องส่งกี่งวดก่อนกู้สามัญใหม่').decision,'EVIDENCE_LOCK');
  globalThis.Date=class extends RealDate { constructor(...a){super(...(a.length?a:['2026-11-20T12:00:00Z']));} static now(){return new RealDate('2026-11-20T12:00:00Z').getTime();} };
+ const scoped=loadMemberEngine(),freshSnapshot=scoped.getSourceRegistry();
+ freshSnapshot.lastSyncAt='2026-11-20T12:00:00Z';for(const monitor of freshSnapshot.monitors||[])monitor.lastSuccessfulCheck='2026-11-20T12:00:00Z';
+ scoped.applySourceMonitor(freshSnapshot);
+ const contract=scoped.answer('กู้รวมหนี้ กู้พิเศษสัญญาใหม่กับสัญญาเดิมทำอย่างไร');
+ assert.equal(contract.domain,'qualityOfLifeCurrent');assert.equal(contract.intent,'loan_special_quality');assert.match(contract.answer,/หักกลบ/);
+ assert.ok(contract.sources.some(s=>s.url.includes('1Ek7aw6J-fgIE2AKOv_QruD57pQpJXVjU')));
+ const checklist=scoped.answer('กู้รวมหนี้ต้องใช้เอกสารอะไรบ้าง');
+ assert.equal(checklist.intent,'service_checklist_evidence_lock');assert.equal(checklist.decision,'EVIDENCE_LOCK');
  assert.equal(loadMemberEngine().answer('กู้เคหะชำระต้นดอกแบบไหน').decision,'EVIDENCE_LOCK');
  console.log('LOAN PRIMARY AUDIT: repayment, guarantors, insurance, offset, version parity and stale lock PASS');
 } finally {globalThis.Date=RealDate;}
