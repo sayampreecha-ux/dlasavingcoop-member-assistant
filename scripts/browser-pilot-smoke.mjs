@@ -39,6 +39,8 @@ try{
    }
    return {answers,contexts};
   },corpus.records);
+  const row16=corpus.records.find(r=>r.id===16),row16q=row16.question_patterns[2],row16context=collected.contexts[row16.expected_rule+'|'+row16q],row16answer=collected.answers[row16context];
+  console.log('PILOT_ROW16_DIAGNOSTIC',JSON.stringify({question:row16q,contextualized:row16context,answer:row16answer&&{intent:row16answer.intent,domain:row16answer.domain,decision:row16answer.decision,evidenceState:row16answer.evidenceState,concern:row16answer.concern,answer:row16answer.answer,sources:row16answer.sources?.map(s=>s.url)}}));
   const result=runLegacy69({answer:q=>{assert.ok(Object.hasOwn(collected.answers,q),'browser query must have executed');return collected.answers[q];},contextualize:(q,k)=>collected.contexts[k+'|'+q]});
   assert.deepEqual(result.counts,{PASS:69,PARTIAL:0,FAIL:0},JSON.stringify(result.report.filter(x=>x.errors.length)));
   // Exercise the actual input and renderer for all 69 source records. Reset conversation between independent cases.
