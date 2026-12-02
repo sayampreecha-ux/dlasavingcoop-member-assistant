@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths: ["index.html", "data/**", "tests/**", "scripts/browser-*.mjs", "scripts/verify-release.mjs", ".github/workflows/pages.yml"]
   workflow_dispatch:
+  workflow_run:
+    workflows: [Official source monitor]
+    branches: [main]
+    types: [completed]
 permissions:
   contents: read
   pages: write
@@ -14,6 +18,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     timeout-minutes: 20
     environment:
       name: github-pages
@@ -61,7 +66,10 @@ jobs:
           cp index.html guide.html .nojekyll _site/
           test -s _site/guide.html || { echo 'ERROR: guide.html missing from Pages artifact'; exit 1; }
           cp -r assets _site/
-          cp data/current-events.json data/official-rule-master.json data/official-source-registry.json data/official-source-monitor.json _site/data/
+          cp data/current-events.json data/official-rule-master.json data/official-source-registry.json _site/data/
+          bash scripts/stage-pages-monitor.sh _site
+      - name: Verify the packaged monitor when GitHub Raw is unavailable
+        run: node scripts/browser-pages-monitor-fallback.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -72,6 +80,10 @@ jobs:
         env:
           MEMBER_APP_URL: https://sayampreecha-ux.github.io/dlasavingcoop-member-assistant/
         run: node scripts/verify-production-runtime.mjs
+      - name: Verify the published monitor when GitHub Raw is unavailable
+        env:
+          MEMBER_APP_URL: https://sayampreecha-ux.github.io/dlasavingcoop-member-assistant/
+        run: node scripts/browser-pages-monitor-fallback.mjs
       - name: Verify live Production on mobile and desktop
         env:
           MEMBER_APP_URL: https://sayampreecha-ux.github.io/dlasavingcoop-member-assistant/

@@ -22,6 +22,11 @@ jobs:
         run: |
           sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/apt-mirrors.txt
           npm install --no-save --no-package-lock playwright@1.62.1 && npx playwright install --with-deps chromium
+      - name: Verify the Pages monitor fallback on mobile and desktop
+        run: |
+          bash scripts/stage-pages-monitor.sh _site
+          cp index.html _site/
+          node scripts/browser-pages-monitor-fallback.mjs
       - name: Thai member guide UX mobile and desktop
         run: node scripts/browser-member-guide-smoke.mjs
       - name: Funeral facets real UI semantic QA (60 per viewport)
