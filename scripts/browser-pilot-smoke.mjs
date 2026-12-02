@@ -16,6 +16,12 @@ try{
   // Wait for the asynchronous official-source refresh before capturing expected answers.
   await page.waitForFunction(()=>document.getElementById('q') && !document.getElementById('q').disabled);
   await page.locator('.brand-logo').waitFor({state:'visible'});
+   // Live Production must finish loading the current official-source monitor before rule assertions.
+   // The static registry is intentionally older; never let its stale timestamp masquerade as live evidence.
+   if(process.env.MEMBER_APP_URL&&!process.env.MEMBER_MONITOR_FIXTURE){
+    const baseline=await page.evaluate(()=>globalThis.OFFICIAL_SOURCE_REGISTRY?.lastSyncAt||'');
+    await page.waitForFunction(v=>{const current=globalThis.COOP_APP?.getSourceRegistry?.().lastSyncAt;return !!v&&!!current&&current>v;},baseline,{timeout:20000});
+   }
   await page.evaluate(()=>{window.__memberRenderVersion=0;const out=document.getElementById('out');new MutationObserver(()=>{window.__memberRenderVersion++}).observe(out,{childList:true,subtree:true,characterData:true});});
   assert.ok(await page.locator('.brand-logo').evaluate(img=>img.complete&&img.naturalWidth>0),'cooperative logo loads');
   assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'),'#176b45','original theme retained');
