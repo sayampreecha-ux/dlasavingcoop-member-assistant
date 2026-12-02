@@ -100,7 +100,17 @@ try{
       ['กู้พักผ่อนใช้หลักประกันอะไร',/ผู้ค้ำ 1 คน.*ไม่ใช่คู่สมรส.*6 งวด.*เงินฝาก/],
       ['กู้พักผ่อนดอกเบี้ยเท่าไร',/ยังไม่ยืนยัน/],
       ['กู้พักผ่อนสิ้นสุดเมื่อไร',/ไม่ระบุวันสิ้นสุด/]
-    ]){assert.match(await ask(q),pattern);pass++;}
+    ]){
+      const answer=await ask(q);
+      if(q==='กู้พักผ่อนดอกเบี้ยเท่าไร'){
+        const rateGate=await page.evaluate(()=>COOP_APP.freshnessStatus('กู้พักผ่อนดอกเบี้ย'));
+        if(!rateGate.allowed){
+          assert.match(answer,/พบเอกสารทางการที่อาจเปลี่ยนเงื่อนไข/);
+          assert.doesNotMatch(answer,/\d+(?:\.\d+)?\s*(?:%|เปอร์เซ็นต์|ร้อยละ)/);
+        }else assert.match(answer,pattern);
+      }else assert.match(answer,pattern);
+      pass++;
+    }
     await ask('กู้ท่องเที่ยว');
     await page.locator('#out .follow').getByRole('button',{name:'กู้พักผ่อนใช้เอกสารอะไร',exact:true}).click();
     assert.match(await page.locator('#out .body').textContent(),/โปรแกรมนำเที่ยว/);pass++;
