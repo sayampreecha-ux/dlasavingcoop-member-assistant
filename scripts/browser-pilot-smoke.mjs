@@ -27,7 +27,16 @@ try{
   assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'),'#176b45','original theme retained');
   // Execute every source pattern through the real browser engine, including product-context variants.
   const collected=await page.evaluate(rows=>{
-   const answers={},contexts={};for(const row of rows)for(const q of row.question_patterns){answers[q]=COOP_APP.answer(q);if(row.expected_rule){const c=COOP_APP.contextualize(q,row.expected_rule);contexts[row.expected_rule+'|'+q]=c;answers[c]=COOP_APP.answer(c);}if(row.id===48)answers['กู้สามัญ '+q]=COOP_APP.answer('กู้สามัญ '+q);}
+   const answers={},contexts={},reset=()=>{previousTopic='';conversationState=null;};
+   for(const row of rows)for(const q of row.question_patterns){
+    // Corpus patterns are independent prompts; isolate them from the previous test case.
+    reset();answers[q]=COOP_APP.answer(q);
+    if(row.expected_rule){
+     reset();const c=COOP_APP.contextualize(q,row.expected_rule);contexts[row.expected_rule+'|'+q]=c;
+     reset();answers[c]=COOP_APP.answer(c);
+    }
+    if(row.id===48){reset();answers['กู้สามัญ '+q]=COOP_APP.answer('กู้สามัญ '+q);}
+   }
    return {answers,contexts};
   },corpus.records);
   const result=runLegacy69({answer:q=>{assert.ok(Object.hasOwn(collected.answers,q),'browser query must have executed');return collected.answers[q];},contextualize:(q,k)=>collected.contexts[k+'|'+q]});
