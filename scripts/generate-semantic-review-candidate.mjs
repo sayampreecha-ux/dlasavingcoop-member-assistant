@@ -23,5 +23,7 @@ try{
   }
  }
  fs.mkdirSync('review-evidence',{recursive:true});fs.writeFileSync('review-evidence/semantic-110-candidate.json',JSON.stringify({status:'PENDING_HUMAN_REVIEW',fixtureTime:REVIEWED_FIXTURE_TIME,runtimeIndexBlobSHA:blob(html),previousRuntimeIndexBlobSHA:prior.runtimeIndexBlobSHA,sourceMonitorBlobSHA:blob(monitor),rows,changed:rows.filter(r=>r.changes.answer||r.changes.sources).length},null,2));
+ const changed=rows.filter(r=>r.changes.answer||r.changes.sources);
+ console.log('SEMANTIC_CANDIDATE_SUMMARY',JSON.stringify({observations:rows.length,runtimeIndexBlobSHA:blob(html),previousRuntimeIndexBlobSHA:prior.runtimeIndexBlobSHA,sourceMonitorBlobSHA:blob(monitor),answerOrSourceDifferences:changed.length,changedRows:changed.map(r=>({monitored:r.monitored,domain:r.domain,turn:r.turn,question:r.question,changes:r.changes}))}));
  console.log('SEMANTIC_CANDIDATE',rows.length,'observations; human approval required');
 }finally{restore();}
