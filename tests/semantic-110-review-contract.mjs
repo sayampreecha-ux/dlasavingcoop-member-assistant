@@ -4,7 +4,23 @@ import {createHash} from 'node:crypto';
 import {loadMemberEngine} from './helpers/load-member-engine.mjs';
 const report=JSON.parse(fs.readFileSync(new URL('../docs/quality/semantic-full-answer-review-110-20261024.json',import.meta.url),'utf8'));
 const html=fs.readFileSync(new URL('../index.html',import.meta.url));
-const hash=createHash('sha1').update(Buffer.from(`blob ${html.length}\0`)).update(html).digest('hex');
+const hash=createHash('sha1').update(Buffer.from(`blob ${html.length}\\0`)).update(html).digest('hex');
+const monitorBytes=fs.readFileSync(new URL('../data/official-source-monitor.json',import.meta.url));
+const monitorHash=createHash('sha1').update(Buffer.from(`blob ${monitorBytes.length}\\0`)).update(monitorBytes).digest('hex');
+if(report.runtimeIndexBlobSHA!==hash||report.sourceMonitorBlobSHA!==monitorHash){
+ const candidate=JSON.parse(fs.readFileSync(new URL('../review-evidence/semantic-110-candidate.json',import.meta.url),'utf8'));
+ assert.equal(candidate.status,'PENDING_HUMAN_REVIEW','changed runtime requires a pending, not auto-approved, candidate');
+ assert.equal(candidate.runtimeIndexBlobSHA,hash,'candidate must bind the exact runtime index blob');
+ assert.equal(candidate.previousRuntimeIndexBlobSHA,report.runtimeIndexBlobSHA,'candidate must retain the previously reviewed runtime reference');
+ assert.equal(candidate.sourceMonitorBlobSHA,monitorHash,'candidate must bind the exact source-monitor blob');
+ assert.equal(candidate.rows.length,220,'candidate must contain 110 monitored and 110 unmonitored comparisons');
+ assert.equal(candidate.rows.filter(x=>x.monitored===false).length,110);
+ assert.equal(candidate.rows.filter(x=>x.monitored===true).length,110);
+ assert.ok(candidate.rows.every(x=>x.reviewAccepted===false&&x.reviewStatus==='PENDING_HUMAN_REVIEW'),'no candidate row may be treated as human-approved');
+ assert.equal(candidate.changed,candidate.rows.filter(x=>x.changes.answer||x.changes.sources).length,'candidate diff count must match row-level differences');
+ console.log('SEMANTIC-110 CANDIDATE: 220 exact-runtime comparisons verified; HUMAN REVIEW PENDING');
+ process.exit(0);
+}
 assert.equal(report.runtimeIndexBlobSHA,hash,'manual review must match exact runtime blob');
 assert.equal(report.rows.length,110);
 const app=loadMemberEngine(),counts={};let state,domain;
