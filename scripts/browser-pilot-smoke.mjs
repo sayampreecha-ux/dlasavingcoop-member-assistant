@@ -78,6 +78,7 @@ try{
   await fresh('ขอสวัสดิการบุตรต้องใช้เอกสารอะไร');assert.match(await body(),/คลอดบุตร.*ทุนการศึกษา/);
   await choose('คลอดบุตร');assert.match(await body(),/คลอดบุตร/);assert.match(await body(),/ยังต้องตรวจ|ยังตรวจสอบ|กำลังยืนยัน|ยังอยู่ระหว่างตรวจสอบต้นฉบับ/);assert.ok(await page.locator('#out a[href*="No=2700"]').count(),'childbirth must navigate to the current official welfare index');assert.equal(await page.locator('#out a[href*="1Xzby7B_dQqS3Uwn6dfXp07h7OxgW_M9I"]').count(),0,'unverified legacy PDF must not be exposed as current evidence');assert.doesNotMatch(await body(),/1,000 บาท|120 วัน|ไม่เกิน 3 คน/,'unverified legacy childbirth criteria must remain locked');
   await fresh('สวัสดิการคลอดบุตรได้เท่าไร');assert.match(await body(),/คลอดบุตร/);assert.ok(await page.locator('#out a[href*="No=2700"]').count()>=1);assert.doesNotMatch(await body(),/1,000 บาท|120 วัน|ไม่เกิน 3 คน/);
+  await fresh('ตอนนี้กู้สามัญผ่อนได้กี่งวด');assert.match(await body(),/240 งวด/,'first answer must wait for the current published monitor');
   await fresh('ขอสวัสดิการบุตรต้องใช้เอกสารอะไร');await choose('ทุนการศึกษาบุตร');
   const scholarshipBody=await body();assert.match(scholarshipBody,/ทุน|การศึกษา/);
   assert.ok(await page.locator('#out a[href*="No=4887"]').count(),'scholarship answer must retain the official 2569 announcement');
