@@ -2116,6 +2116,9 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
     const service=SERVICE_EVIDENCE.services[product||kind];
     if(!service||personal(q)||/ได้ไหม|ได้มั้ย|ใช่ไหม|ใช่มั้ย|มีสิทธิ|ผ่านไหม|ครบ.*งวด|กู้เพิ่ม|กู้ซ้ำ|กู้เดิม|ปิดกู้|ส่ง.*(?:ทางไหน|ที่ไหน|ไปรษณีย์|เมล)|อีเมล/.test(q))return null;
     const documents=/เอกสาร|หลักฐาน/.test(q),procedure=/ทำอย่างไร|ทำยังไง|ขั้นตอน|ยื่น.*(?:อย่างไร|ยังไง)|ขอ.*ยังไง/.test(q);
+    // Contract-offset questions are rule inquiries, not requests for a stale application checklist.
+    // Let the current product-rule router answer them; keep the checklist lock for explicit document requests.
+    if(product==='qualityOfLifeCurrent'&&!documents&&/(?:สัญญาใหม่|สัญญาเดิม|หักกลบ|เงินส่วนต่าง)/.test(q))return null;
     if(!documents&&!procedure)return null;
     const doc=SERVICE_EVIDENCE.documents[service.documentId],date=F.asOf(q),age=Date.now()-new Date(SERVICE_EVIDENCE.reviewedAt).getTime();
     if(date.historical||age>(sourceRegistry.policy.maxPrimaryAgeHours||336)*3600000)return res('service_checklist_evidence_lock','แบบคำร้องมีแหล่งทางการครับ แต่รายการเอกสารที่ระบบถอดไว้ยังไม่ยืนยันสำหรับวันที่ถามหรือพ้นรอบตรวจ จึงไม่ใช้รายการเดิมฟันธง ให้ตรวจแบบต้นฉบับตรงเรื่องกับเจ้าหน้าที่',{decision:'EVIDENCE_LOCK',actions:[['แบบต้นฉบับตรงเรื่อง',doc.url],['ติดต่อเจ้าหน้าที่',S.contact]],sources:[src('แบบคำร้องทางการ',doc.url)]});
