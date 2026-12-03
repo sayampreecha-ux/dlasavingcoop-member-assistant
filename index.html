@@ -3856,7 +3856,7 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
     const q=norm(input);
     // Welfare navigation is public, read-only routing. Keep it ahead of the global
     // freshness gate so a pending rule update cannot hide the menu itself.
-    const welfareOverviewQuery=/^(?:สวัสดิการ|สวัสดิการทั้งหมด|สวัสดิการมีกี่ประเภท|สวัสดิการมีอะไรบ้าง|มีสวัสดิการอะไรบ้าง)$/i.test(q);
+    const welfareOverviewQuery=/^(?:สวัสดิการ|สวัสดิการทั้งหมด|สวัสดิการมีกี่ประเภท|สวัสดิการมีกี่แบบ|สวัสดิการมีอะไรบ้าง|มีสวัสดิการอะไรบ้าง)$/i.test(q);
     if(welfareOverviewQuery){
       const welfareTypes=Object.values(WELFARE_FLOWS).map(flow=>flow.title);
       return res('welfare_all','สวัสดิการสมาชิกมีหัวข้อให้เลือก '+welfareTypes.length+' ประเภท:\n'+welfareTypes.map((name,index)=>(index+1)+'. '+name).join('\n'),{
@@ -3864,7 +3864,7 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
         details:['เลือกหัวข้อเพื่อดูข้อมูลและขั้นตอนของสวัสดิการประเภทนั้น','การแสดงเมนูไม่ใช่การรับรองสิทธิหรือจำนวนเงิน; การยืนยันสิทธิ วงเงิน และวันที่มีผลยังต้องตรวจหลักเกณฑ์ฉบับปัจจุบัน'],
         actions:[['❤️ แบบคำขอและหลักเกณฑ์สวัสดิการ',S.welfareForms],['☎️ ติดต่อเจ้าหน้าที่สวัสดิการ','tel:0815157253'],['รายชื่อเจ้าหน้าที่','#staff-directory']],
         sources:[src('แบบฟอร์มและหลักเกณฑ์สวัสดิการ',S.welfareForms),src('ระเบียบสวัสดิการสมาชิก',S.welfareRule)],
-        followups:welfareTypes
+        followups:[...welfareTypes,'ทุนการศึกษาบุตร']
       });
     }
     const welfareMenuAliases={
