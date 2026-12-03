@@ -6,6 +6,7 @@ const HOME='https://www.dlasavingcoop.com/';
 const NOTICES='https://www.dlasavingcoop.com/list.php?Category=notice';
 const LOAN_APPROVALS='https://www.dlasavingcoop.com/list.php?Category=loan';
 const OUT=new URL('../data/current-events.json',import.meta.url);
+const fetchMetadata=new Map();
 const OFFICIAL_FACEBOOK='https://www.facebook.com/dlasaving';
 const SHARE_RATE_POST='https://www.facebook.com/share/p/1EvnJMdZzn/?mibextid=wwXIfr';
 const FACEBOOK_PAGE_REF=process.env.FACEBOOK_PAGE_REF||'dlasaving';
@@ -187,7 +188,9 @@ function prettyDate(iso){
 async function fetchText(url){
   const r=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{'user-agent':'DLASavingCoop-Member-Assistant/1.0 (+official monitoring)'}});
   if(!r.ok) throw new Error(`${r.status} ${url}`);
-  return await r.text();
+  const body=await r.text();
+  fetchMetadata.set(url,{status:r.status,fetchedAt:new Date().toISOString()});
+  return body;
 }
 
 async function fetchFacebookGraphPosts(){
@@ -353,6 +356,7 @@ async function approvalRecord(item){
   const transferDate=matchThaiDate(plain,/รอบโอนเงิน(?:ใน)?\s*วัน(?:จันทร์|อังคาร|พุธ|พฤหัสบดี|ศุกร์|เสาร์|อาทิตย์)?ที่?\s*(\d{1,2})\s*(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*(\d{2,4})/);
   const firstInstallment=plain.match(/เริ่มชำระงวดแรกเดือน\s*(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*(\d{2,4})/);
   const firstInstallmentMonth=firstInstallment?thaiDateToISO(1,firstInstallment[1],firstInstallment[2]):null;
+  const fetched=fetchMetadata.get(item.url);
   const documentLinks=[...body.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>/gi)]
     .map(m=>{try{return new URL(m[1],item.url).toString()}catch{return null}})
     .filter(u=>u&&/^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\//.test(u));
@@ -362,8 +366,9 @@ async function approvalRecord(item){
     publishedAt:item.publishedAt||null,
     cutOffDate,transferDate,firstInstallmentMonth,
     documentUrl:documentLinks[0]||null,
+    httpStatus:fetched?.status??null,
     contentHash:createHash('sha256').update(body,'utf8').digest('hex'),
-    lastCheckedAt:new Date().toISOString(),
+    lastCheckedAt:fetched?.fetchedAt||new Date().toISOString(),
     summary:'ตรวจประกาศผลอนุมัติจากเว็บไซต์สหกรณ์ ไม่ยืนยันผลรายบุคคล'
   });
 }
