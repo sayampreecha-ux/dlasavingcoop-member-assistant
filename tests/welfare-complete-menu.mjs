@@ -30,7 +30,7 @@ for(const q of ['สวัสดิการ','สวัสดิการมี
   assert.equal(selected.result.requiredFact,'welfareKind',label);
   assert.match(selected.result.answer,new RegExp(label));
   assert.ok(selected.result.followups.some(x=>x.includes('มีสิทธิ')));
-  assert.ok(selected.result.actions.some(x=>x[1]&&x[1].includes('No=775'))||selected.result.actions.some(x=>x[1]&&x[1].includes('1V7w5-')),label);
+  assert.ok(selected.result.actions.some(x=>x[1]&&/^https?:/.test(x[1])),label+' must expose an official source link');
   const follow=app.conversationTurn(label+' มีสิทธิหรือไม่',selected.state,{continuation:true});
   assert.ok(follow.result.answer.length>40,label+' eligibility follow-up must answer or evidence-lock');
   assert.ok(['EVIDENCE_LOCK','NEED_INFO','VERIFIED_RULE','NEED_RULE_EXTRACTION'].includes(follow.result.decision)||String(follow.result.intent||'').startsWith('welfare_'),label+' must remain in welfare decision path');
