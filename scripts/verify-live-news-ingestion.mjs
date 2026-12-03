@@ -51,13 +51,14 @@ try{
  const approvalCheckedAt=Date.parse(approval.lastCheckedAt||'');
  assert.ok(Number.isFinite(approvalCheckedAt)&&approvalCheckedAt<=Date.now()+60000&&Date.now()-approvalCheckedAt<=5*60*1000,'official loan approval 4946 was retained from stale cache instead of being re-fetched');
  assert.equal(approval.directSourceUrl,approval.url,'official approval must retain its exact direct source URL');
+ assert.match(approval.contentHash||'',/^[a-f0-9]{64}$/,'official approval must retain SHA-256 of freshly fetched source bytes');
  assert.equal(approval.category,'ordinary-loan');
  assert.equal(approval.sourceState,'DIRECT_VERIFIED');
  assert.equal(approval.cutOffDate,'2026-10-15','approval cut-off');
  assert.equal(approval.transferDate,'2026-10-30','scheduled transfer date');
  assert.equal(approval.firstInstallmentMonth,'2026-11-01','first installment month');
  assert.ok(approval.documentUrl?.startsWith('https://drive.google.com/'),'original member document link');
- report.items.push({id:approval.id,category:approval.category,source:approval.directSourceUrl,lastCheckedAt:approval.lastCheckedAt,visibility:'approvalIndex'});
+ report.items.push({id:approval.id,category:approval.category,source:approval.directSourceUrl,contentHash:approval.contentHash,lastCheckedAt:approval.lastCheckedAt,visibility:'approvalIndex'});
  assert.ok(rows.every((x,i)=>i===0||Date.parse(rows[i-1].publishedAt)>=Date.parse(x.publishedAt)),'not chronologically ordered');
  assert.ok(rows.every(x=>Number.isFinite(Date.parse(x.publishedAt))&&Date.now()-Date.parse(x.publishedAt)<=30*86400000&&(!x.expiresAt||Date.parse(x.expiresAt)>Date.now())),'stale/undated/expired item');
  fs.writeFileSync(path.join(output,'live-current-events.json'),JSON.stringify(fresh,null,2)+'\n');
