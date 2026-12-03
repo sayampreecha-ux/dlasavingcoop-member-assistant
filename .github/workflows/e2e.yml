@@ -44,8 +44,10 @@ jobs:
           path: review-evidence/semantic-110-candidate.json
           if-no-files-found: error
       - name: Three loan products mobile and desktop
+        if: success() || failure()
         run: node scripts/browser-loan-product-scope.mjs
       - name: Real UI multi-turn acceptance mobile and desktop
+        if: success() || failure()
         run: node scripts/browser-continuity-ui-acceptance.mjs
       - name: Upload full 110-turn browser evidence
         if: always()
@@ -62,8 +64,10 @@ jobs:
           path: loan-product-scope-evidence/
           if-no-files-found: error
       - name: Loan scenario acceptance on mobile and desktop
+        if: success() || failure()
         run: node scripts/browser-loan-scenarios-smoke.mjs
       - name: Independent leisure browser diagnostic - mobile 390px
+        if: success() || failure()
         env:
           LEISURE_VIEWPORT_WIDTH: '390'
           LEISURE_SCREENSHOT_DIR: browser-diagnostics
