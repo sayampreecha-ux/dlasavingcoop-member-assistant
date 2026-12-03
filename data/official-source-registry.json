@@ -307,7 +307,7 @@
     },
     {
       "id": "welfare",
-      "url": "https://www.dlasavingcoop.com/show.php?No=775",
+      "url": "https://dlasavingcoop.com/show.php?No=2700",
       "domains": [
         "welfare"
       ],
@@ -333,7 +333,8 @@
         "doc-b9424edb5f684b8e006a",
         "doc-fc2538abe94c6ec5bcad",
         "doc-e909a93ea5d8fd9416a9",
-        "doc-7be441d9175bba3b9789"
+        "doc-7be441d9175bba3b9789",
+        "doc-a026f3761886f3c5706d"
       ]
     },
     {
@@ -4560,6 +4561,30 @@
         "basis": "Read removed Drive link: same announcement title, 30 September date, 1 October effect and clauses 1-11. Retired discovery link; use currently indexed original."
       },
       "pendingReason": "BASELINE_INVENTORY_NOT_RULE_PROMOTION"
+    },
+    {
+      "id": "doc-a026f3761886f3c5706d",
+      "title": "&raquo; หลักเกณฑ์สวัสดิการเพื่อการคลอดบุตร",
+      "type": "CRITERIA",
+      "originalUrl": "https://drive.google.com/file/d/1icoPkzEh728PltS6zKsBzv0Dz83JuBK6/view",
+      "officialIndexUrl": "https://dlasavingcoop.com/show.php?No=2700",
+      "linkVerified": true,
+      "announcementDate": null,
+      "effectiveDate": null,
+      "version": null,
+      "amendment": null,
+      "affects": [
+        "welfare"
+      ],
+      "status": "PENDING",
+      "lastCheckedAt": null,
+      "mayAffectRules": true,
+      "fingerprint": "08b05e2f49703e058fc26c1d434d7b49301e3d780ad39f8d11bb476c9feac041",
+      "pendingReason": "NEW_OFFICIAL_DOCUMENT",
+      "indexFingerprints": {
+        "welfare": "08b05e2f49703e058fc26c1d434d7b49301e3d780ad39f8d11bb476c9feac041"
+      },
+      "contentError": "The current official index links to this attachment, but its bytes and text have not been independently verified; keep PENDING."
     }
   ],
   "ruleVersions": [
@@ -4753,34 +4778,21 @@
     {
       "id": "welfareChildbirth@2023-08-11",
       "ruleId": "welfareChildbirth",
-      "documentId": "doc-5476d4b6e6379de0d9de",
+      "documentId": "doc-a026f3761886f3c5706d",
       "domain": "welfare",
-      "status": "CURRENT",
-      "effectiveFrom": "2023-08-11",
+      "status": "PENDING_VERIFICATION",
+      "effectiveFrom": null,
       "effectiveTo": null,
       "values": {
-        "status": "VERIFIED",
-        "effectiveFrom": "2023-08-11",
-        "source": "https://drive.google.com/file/d/1Xzby7B_dQqS3Uwn6dfXp07h7OxgW_M9I/view?usp=drivesdk",
-        "memberTypes": [
-          "member",
-          "associate_member"
-        ],
-        "legalChildOnly": true,
-        "adoptedChildExcluded": true,
-        "amountBahtPerChild": 1000,
-        "maxChildren": 3,
-        "ifBothParentsMembersOnlyOneClaim": true,
-        "claimDeadlineDays": 120,
-        "deadlineFrom": "birth_notification_date",
-        "version": "VERSION_NOT_RECORDED",
-        "evidenceState": "EXISTING_VERIFIED_RULE",
-        "announcementDate": null
+        "status": "UNVERIFIED",
+        "source": "https://dlasavingcoop.com/show.php?No=2700",
+        "version": "PENDING_VERIFICATION",
+        "evidenceState": "PENDING_SOURCE_VERIFICATION"
       },
       "review": {
-        "primaryVerified": true,
-        "verifiedAt": "2026-10-05",
-        "basis": "Preserved existing verified extraction"
+        "primaryVerified": false,
+        "reviewedAt": null,
+        "basis": "Current official index links to an attachment whose bytes/text and effective version have not been independently verified."
       }
     },
     {

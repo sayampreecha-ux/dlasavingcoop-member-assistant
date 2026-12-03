@@ -25,7 +25,7 @@ for(const spec of cases){
   const scholarshipDirect=spec.name==='scholarship';
   if(!officialNoticeDocs)assert.equal(t.result.intent,scholarshipDirect?(q==='มีเงื่อนไขผลการเรียนไหม'?'scholarship_verified_grades':'scholarship'):spec.intent,spec.name+': '+q+' intent');
   if(officialNoticeDocs){}else if(scholarshipDirect)assert.notEqual(t.result.decision,'SAFE_HANDOFF',spec.name+': '+q+' should use verified public rules');
-  else assert.equal(t.result.decision,spec.name==='childbirth'&&['ใครมีสิทธิ','ยื่นเมื่อไร','ต้องเป็นสมาชิกนานไหม','มีเงื่อนไขอะไร'].includes(q)?'RULE_INFORMATION':'SAFE_HANDOFF',spec.name+': '+q+' decision');
+  else assert.equal(t.result.decision,spec.name==='childbirth'?'EVIDENCE_LOCK':'SAFE_HANDOFF',spec.name+': '+q+' decision');
   assert.equal(t.state.topic,spec.topic,spec.name+': '+q+' topic');
   if(!officialNoticeDocs)assert.match(t.result.answer,spec.scope,spec.name+': '+q+' service');
   assert.ok(t.result.sources.some(s=>s.url?.startsWith('https://')),spec.name+': '+q+' source');
@@ -40,13 +40,14 @@ assert.notEqual(sw.state.topic,'welfare:childbirth');
 assert.equal(n,26);
 console.log('Scoped multi-turn semantic routing: '+n+'/'+n+' targeted checks PASS; verified scholarship facts and privacy-safe handoffs');
 
-// Published childbirth rules must answer public facts directly, without handing off.
-for(const [q,required] of [['ใครมีสิทธิ',/สมาชิกสมทบ/],['ยื่นเมื่อไร',/120 วัน.*วันแจ้งเกิด/],['ต้องเป็นสมาชิกนานไหม',/6 เดือน/],['มีเงื่อนไขอะไร',/เพียงคนเดียว/]]){
+// Childbirth remains locked until the current primary attachment and effective version are verified.
+for(const q of ['ใครมีสิทธิ','ยื่นเมื่อไร','ต้องเป็นสมาชิกนานไหม','มีเงื่อนไขอะไร']){
  const start=app.conversationTurn('สวัสดิการคลอดบุตร');
  const t=app.conversationTurn(q,start.state,{continuation:true});
- assert.equal(t.result.decision,'RULE_INFORMATION');
- assert.match(t.result.answer,required);
- assert.ok(t.result.sources.some(s=>s.url.includes('1gYxKLW')));
+ assert.equal(t.result.decision,'EVIDENCE_LOCK');
+ assert.match(t.result.answer,/คลอดบุตร.*ตรวจสอบต้นฉบับ/);
+ assert.ok(t.result.actions.some(a=>a[1].includes('No=2700')));
+ assert.doesNotMatch(t.result.answer,/1,000 บาท|120 วัน|ไม่เกิน 3 คน/);
 }
 // Association follow-up must use its beneficiary declaration, not member registry.
 {
@@ -68,9 +69,8 @@ for(const [q,required] of [['ใครมีสิทธิ',/สมาชิก
 }
 for(const start of ['สวัสดิการคลอดบุตร','ทุนการศึกษาบุตรสมาชิก','สมัครสมาชิกสหกรณ์']){
  const t=app.conversationTurn('ติดตามผลอย่างไร',app.conversationTurn(start).state,{continuation:true});
- assert.equal(t.result.intent,'scoped_application_tracking_handoff');
- assert.equal(t.result.decision,'SAFE_HANDOFF');
- assert.doesNotMatch(t.result.answer,/เป็นเอกสารเรื่องใด|บริการใด|ต้องการติดตามเอกสาร/);
+ if(start==='สวัสดิการคลอดบุตร'){assert.equal(t.result.intent,'scoped_application_tracking_handoff');assert.equal(t.result.decision,'SAFE_HANDOFF');assert.match(t.result.answer,/ติดตามคำขอสวัสดิการคลอดบุตร/);assert.ok(t.result.actions.some(a=>a[1].includes('contact'))||t.result.sources.some(a=>a.url?.includes('contact')));}
+ else {assert.equal(t.result.intent,'scoped_application_tracking_handoff');assert.equal(t.result.decision,'SAFE_HANDOFF');assert.doesNotMatch(t.result.answer,/เป็นเอกสารเรื่องใด|บริการใด|ต้องการติดตามเอกสาร/);}
 }
 {
  const t=app.conversationTurn('คุณสมบัติอะไรบ้าง',app.conversationTurn('เงินกู้สามัญกู้ได้ไหม').state,{continuation:true});

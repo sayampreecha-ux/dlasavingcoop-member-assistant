@@ -15,7 +15,7 @@ export const languageCases=[
  ['กู้ซื้อบ้านเริ่มยังไง',/ขั้นตอน/,/เครดิตบูโร/,/3,000,000 บาท/],
  ['กู้รวมหนี้ต้องเตรียมเอกสารอะไร',/รายงานเครดิตบูโร/,/สัญญาจำนอง/],
  ['กู้ไถ่ถอนจำนองต้องเตรียมไรบ้าง',/ใบเสร็จงวดสุดท้ายย้อนหลัง 3 เดือน/,/สัญญากู้เดิม/],
- ['คลอดลูกขอเงินทำไง',/ขั้นตอน/,/สูติบัตร/,/120 วัน/],
+ ['คลอดลูกขอเงินทำไง',/กำลังยืนยัน/,/คลอดบุตร/],
  ['แต่งงานต้องใช้หลักฐานอะไร',/ทะเบียนสมรสหน้าและหลัง/],
  ['เรียนจบขอเงินทำไง',/ขั้นตอน/,/หนังสือรับรอง/,/มหาวิทยาลัย/],
  ['แม่เสียต้องเตรียมไรบ้าง',/มรณบัตร/,/คู่สมรส/,/120 วัน/],
@@ -29,7 +29,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  for(const [q,...patterns] of languageCases){const r=app.answer(q);for(const p of patterns)assert.match(r.answer,p,q);assert.notEqual(r.intent,'fallback',q);pass++;}
  for(const q of ['คลอดลูกขอเงินทำไง','แต่งงานต้องใช้หลักฐานอะไร','เรียนจบขอเงินทำไง','แม่เสียต้องเตรียมไรบ้าง']){
   const t=app.conversationTurn(q),next=app.conversationTurn('ต้องใช้เอกสารอะไร',t.state,{continuation:true});
-  assert.equal(next.result.intent,t.result.intent);assert.match(next.result.answer,/เอกสาร/);assert.ok(next.result.sources.length);pass++;
+  assert.equal(next.result.intent,t.result.intent);assert.match(next.result.answer,/เอกสาร/);assert.ok(next.result.sources.length);if(q==='คลอดลูกขอเงินทำไง'){assert.equal(next.result.decision,'EVIDENCE_LOCK');assert.ok(next.result.actions.some(a=>a[1].includes('No=2700')));}pass++;
   const switched=app.conversationTurn('กู้ฉุกเฉินผ่อนกี่งวด',next.state,{continuation:true});assert.match(switched.result.answer,/15 งวด/);pass++;
  }
  const shares=app.conversationTurn(languageCases.at(-1)[0]);

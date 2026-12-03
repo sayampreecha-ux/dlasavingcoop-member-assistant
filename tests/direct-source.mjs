@@ -9,7 +9,7 @@ function isDirectSource(url=''){
     if(/^(www\.)?dlasavingcoop\.com$/i.test(u.hostname)){
       if(/\.pdf$/i.test(u.pathname)) return true;
       if(/\/show\.php$/i.test(u.pathname)&&/^\d+$/.test(u.searchParams.get('No')||'')){
-        return !['772','773','774','775','807','2385'].includes(u.searchParams.get('No'));
+        return !['772','773','774','775','807','2385','2700'].includes(u.searchParams.get('No'));
       }
     }
     if(/^(www\.)?facebook\.com$/i.test(u.hostname)){
@@ -47,6 +47,11 @@ for(const key of requiredRules){
   const r=ruleMaster.rules?.[key];
   assert.ok(r,'missing rule '+key);
   const direct=r.detailSource||r.source;
+  if(key==='welfareChildbirth'){
+    assert.equal(r.status,'UNVERIFIED','childbirth rule must remain locked until primary attachment content is verified');
+    assert.equal(direct,'https://dlasavingcoop.com/show.php?No=2700','childbirth may expose only the current official index as navigation');
+    continue;
+  }
   assert.ok(isDirectSource(direct),'verified rule lacks direct source '+key+' -> '+direct);
 }
 
@@ -54,13 +59,14 @@ const engine=loadMemberEngine();
 const probes=[
   ['กู้สามัญได้กี่บาท',/1QQo5gux4sB3xdcbFvxYBeV-D30gOkXnV/],
   ['กู้ฉุกเฉินได้เท่าไร',/1XZYfuXWgzqWp6K_Ld0aosuO58pxKXU5p/],
-  ['คลอดบุตรได้สวัสดิการเท่าไร',/1Xzby7B_dQqS3Uwn6dfXp07h7OxgW_M9I/],
+  ['คลอดบุตรได้สวัสดิการเท่าไร',/No=2700/],
   ['เปลี่ยนอัตราหุ้นรายเดือน',/1035C9tf9AU--HHJFq581v9uCwsF6ANL_/]
 ];
 for(const [q,re] of probes){
   const r=engine.answer(q);
   const urls=[...(r.sources||[]).map(x=>x.url),...(r.actions||[]).map(x=>x[1])].filter(x=>/^https:/i.test(x||''));
-  assert.ok(urls.some(u=>re.test(u)),'answer must expose verified direct source for: '+q+'\n'+JSON.stringify(urls));
+  assert.ok(urls.some(u=>re.test(u)),'answer must expose the appropriate official source/navigation for: '+q+'\n'+JSON.stringify(urls));
+  if(/คลอดบุตร/.test(q)){assert.equal(r.decision,'EVIDENCE_LOCK');assert.match(r.answer,/กำลังยืนยัน|ยังใช้ตัวเลข|ยังตรวจสอบ|ยังไม่ยืนยัน/);assert.doesNotMatch(r.answer,/1,000 บาท|120 วัน|ไม่เกิน 3 คน/);}
 }
 
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');

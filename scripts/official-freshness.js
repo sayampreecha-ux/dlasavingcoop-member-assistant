@@ -119,6 +119,23 @@
   }
   function documentScope(doc,text=''){
     const declared=[...new Set([...(doc.affects||[]),...(doc.affectedRuleIds||[]).map(x=>debtRules[x]).filter(Boolean),...((doc.affectedRuleIds||[]).includes('shareBackedLoanCurrent')?['shareBackedLoan']:[])])];
+    // Welfare documents from the combined official index are scoped to their own benefit.
+    // General welfare forms affect document/procedure questions, not entitlement amounts.
+    const welfareScopes=[
+      {title:/บิดาหรือมารดาสมาชิกถึงแก่กรรม/,query:/(?:บิดา|มารดา|พ่อ|แม่).*(?:เสียชีวิต|ถึงแก่กรรม)|ถึงแก่กรรม/},
+      {title:/คู่สมรสหรือบุตรสมาชิกถึงแก่กรรม/,query:/(?:คู่สมรส|สามี|ภรรยา|บุตร|ลูก).*(?:เสียชีวิต|ถึงแก่กรรม)|ถึงแก่กรรม/},
+      {title:/แบบฟอร์มขอรับเงินสงเคราะห์สมาชิก.*สมาชิกถึงแก่กรรม|ตัวอย่าง.*สมาชิกถึงแก่กรรม/,query:/สมาชิก.*(?:เสียชีวิต|ถึงแก่กรรม)|มรณบัตร|เอกสาร.*เสียชีวิต/},
+      {title:/แบบฟอร์มขอรับเงินสงเคราะห์สมาชิก.*ผู้ประสบภัย|ตัวอย่าง.*ประสบภัย/,query:/ผู้ประสบภัย|น้ำท่วม|ไฟไหม้|ประสบภัย|ภัยพิบัต/},
+      {title:/สมาชิกถึงแก่กรรม/,query:/สมาชิก.*(?:เสียชีวิต|ถึงแก่กรรม|มรณภาพ)|มรณบัตร/},
+      {title:/ผู้ประสบภัย/,query:/ผู้ประสบภัย|น้ำท่วม|ไฟไหม้|ประสบภัย|ภัยพิบัต/},
+      {title:/คลอดบุตร/,query:/คลอดบุตร|คลอดลูก|เงินช่วยคลอด|ค่าคลอด|มีลูก/},
+      {title:/สมรส/,query:/สมรส|แต่งงาน|จดทะเบียน/},
+      {title:/ศาสนา/,query:/ศาสนา|อุปสมบท|บวช/},
+      {title:/สำเร็จการศึกษา/,query:/สำเร็จการศึกษา|จบการศึกษา|เรียนจบ|รับปริญญา/},
+      {title:/แบบฟอร์มขอรับเงินสวัสดิการต่างๆ|ตัวอย่าง.*แบบฟอร์มสวัสดิการต่างๆ/,query:/เอกสาร|แบบฟอร์ม|ยื่น|ขั้นตอน|ขอแบบ|ดาวน์โหลด/}
+    ];
+    const scopedWelfare=welfareScopes.find(rule=>rule.title.test(doc.title||''));
+    if(scopedWelfare&&!scopedWelfare.query.test(text))return [];
     // A dividend payment notice does not change share capital or loan eligibility rules.
     if(declared.includes('dividendPatronage')&&declared.every(domain=>domain==='shares'||domain==='dividendPatronage')&&/การจ่ายเงินปันผล.*เงินเฉลี่ยคืน/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length)return ['dividendPatronage'];
     const titledDebt=debtLoanProduct(doc.title||'');if(titledDebt)declared.push(debtRules[titledDebt]);
@@ -181,8 +198,9 @@
   }
   function lock(result,registry){
     const pending=result.documents?.[0],title=pending?.title||'แหล่งทางการ';
-    const url=pending?.originalUrl||pending?.officialIndexUrl||result.sources?.[0]?.url||registry.monitors[0].url;
-    const message=result.reason==='PENDING_DOCUMENT'?'พบเอกสารทางการที่อาจเปลี่ยนเงื่อนไขเรื่องนี้ กำลังยืนยันผลกระทบครับ จึงยังใช้ตัวเลขหรือเงื่อนไขเดิมฟันธงไม่ได้':'ยังยืนยันกฎที่มีผลในช่วงเวลาที่ถามไม่ได้ครับ กรุณาตรวจหลักเกณฑ์ทางการหรือให้เจ้าหน้าที่ตรวจฉบับที่ใช้กับกรณีนี้';
+    const primaryBytesVerified=Boolean(pending?.contentHash&&pending?.lastContentCheck&&!pending?.contentError);
+    const url=primaryBytesVerified?(pending?.originalUrl||pending?.officialIndexUrl||result.sources?.[0]?.url||registry.monitors[0].url):(pending?.officialIndexUrl||pending?.originalUrl||result.sources?.[0]?.url||registry.monitors[0].url);
+    const message=result.reason==='PENDING_DOCUMENT'?'พบเอกสารทางการเรื่อง '+title+' ที่อาจเปลี่ยนเงื่อนไขเรื่องนี้ กำลังยืนยันผลกระทบครับ จึงยังใช้ตัวเลขหรือเงื่อนไขเดิมฟันธงไม่ได้':'ยังยืนยันกฎที่มีผลในช่วงเวลาที่ถามไม่ได้ครับ กรุณาตรวจหลักเกณฑ์ทางการหรือให้เจ้าหน้าที่ตรวจฉบับที่ใช้กับกรณีนี้';
     return {intent:'freshness_evidence_lock',answer:message+' โปรดตรวจวันที่มีผลและข้อที่เกี่ยวข้องจากเอกสารต้นฉบับ หรือให้เจ้าหน้าที่ตรวจหลักเกณฑ์สำหรับคำถามนี้ โดยไม่ส่งรหัสผ่าน OTP หรือ PIN',status:'ต้องยืนยันหลักฐาน',decision:'EVIDENCE_LOCK',evidenceState:result.reason,answerClass:'CURRENT_RULE',details:[title,'ตรวจวันที่มีผลและข้อที่แก้ไขก่อนประเมินสิทธิสมาชิก'],actions:[['ตรวจเอกสารต้นฉบับ',url],['ติดต่อเจ้าหน้าที่','https://www.dlasavingcoop.com/show.php?Category=contact'],...(pending?.officialIndexUrl&&pending.officialIndexUrl!==url?[['หน้าที่เผยแพร่ต้นฉบับ',pending.officialIndexUrl]]:[])],sources:[{title,url}],freshness:result};
   }
   // A monitor snapshot can only add locks/check timestamps; it cannot supply answer values or promote rules.

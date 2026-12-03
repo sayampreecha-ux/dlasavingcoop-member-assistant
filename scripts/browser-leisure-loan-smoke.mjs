@@ -34,7 +34,7 @@ try{
         console.error('WELFARE_INDEX_DIAGNOSTIC',JSON.stringify({question:q,width,...diagnostic}));
       }
       assert.equal(welfareCount,1,'One complete welfare index button');pass++;
-      assert.equal(await welfareIndex.getAttribute('href'),'https://www.dlasavingcoop.com/show.php?No=775','Complete welfare index must not be replaced by a single rule PDF');pass++;
+      assert.equal(await welfareIndex.getAttribute('href'),'https://dlasavingcoop.com/show.php?No=2700','Complete welfare index must use the current official welfare listing, not a single rule PDF');pass++;
       assert.equal(await welfareIndex.getAttribute('target'),'_blank');pass++;
     }
     await ask('เงินกู้');

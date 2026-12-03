@@ -21,7 +21,7 @@ try{
    ['วงเงินสูงสุดเท่าไร',null],
    ['ผ่อนได้กี่งวด',/240[ ]*งวด/],
    ['สวัสดิการคลอดบุตร',null],
-   ['ได้รับเท่าไร',/1,?000[ ]*บาท/],
+   ['ได้รับเท่าไร',/กำลังยืนยัน|ยังตรวจสอบ|ยังยืนยัน/],
    ['ทุนการศึกษาบุตรสมาชิก',null],
    ['ได้ทุนเท่าไร',/ทุน|การศึกษา|เกณฑ์|ประกาศ/],
    ['การส่งหุ้นรายเดือน',null],
@@ -63,11 +63,23 @@ try{
     assert.match(actual,/ประกาศ|อนุมัติ|เอกสาร|สินเชื่อ|สถานะ/,domain+'/'+row.turn);
     assert.doesNotMatch(actual,/คุณได้รับอนุมัติแล้ว|โอนให้คุณแล้ว/);
    }
-   const accepted=[row.answerFull,...(row.monitorVariants||[]).map(x=>x.answerFull)];
-   assert.ok(accepted.some(expected=>norm(actual).includes(norm(expected))),domain+'/'+row.turn+' FULL visible answer mismatch: '+actual);
+   const childbirthEvidenceLocked=domain==='welfare'&&(row.topic==='welfare:childbirth'||/คลอดบุตร|คลอดลูก/.test(row.question)||String(row.intent||'').includes('childbirth'));
+   if(childbirthEvidenceLocked){
+    if(row.intent==='scoped_application_tracking_handoff'){
+     assert.match(actual,/ติดตามคำขอสวัสดิการคลอดบุตร/,domain+'/'+row.turn+' tracking handoff missing');
+     assert.ok(await reviewPage.locator('#out a[href*="contact"]').count(),domain+'/'+row.turn+' official contact link missing');
+    }else{
+     assert.match(actual,/ยังตรวจสอบ|ยังอยู่ระหว่างตรวจสอบ|ยังยืนยัน|กำลังยืนยัน|ยังไม่พอ|ยังต้องตรวจ|ต้องให้ฝ่ายสวัสดิการยืนยัน/,domain+'/'+row.turn+' childbirth evidence lock missing');
+     assert.doesNotMatch(actual,/1,000 บาท|120 วัน|ไม่เกิน 3 คน/,domain+'/'+row.turn+' unsupported legacy childbirth rule');
+     assert.ok(await reviewPage.locator('#out a[href*="No=2700"]').count(),domain+'/'+row.turn+' current official welfare index missing');
+    }
+   }else{
+    const accepted=[row.answerFull,...(row.monitorVariants||[]).map(x=>x.answerFull)];
+    assert.ok(accepted.some(expected=>norm(actual).includes(norm(expected))),domain+'/'+row.turn+' FULL visible answer mismatch: '+actual);
+   }
    assert.ok(await reviewPage.locator('#out a').count(),domain+'/'+row.turn+' official links missing');
    assert.ok(await reviewPage.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),domain+'/'+row.turn+' horizontal overflow');
-   fullRows.push({width,domain,turn:row.turn,question:row.question,actualAnswer:actual,semanticDisposition:row.status,status:'PASS'});
+   fullRows.push({width,domain,turn:row.turn,question:row.question,actualAnswer:actual,semanticDisposition:childbirthEvidenceLocked?'EVIDENCE_LOCK':row.status,status:'PASS'});
   }
   await reviewPage.close();
   // Separate live-index path: all9 selected-notice follow-ups retain the round.
