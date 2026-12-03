@@ -366,6 +366,22 @@ async function approvalRecord(item){
   });
 }
 const approvalCandidates=allCandidates.filter(x=>approvalCategory(x.title)&&directOfficialDetail(x.url));
+// The requested historical approval remains searchable after it falls outside the
+// first 120 current listing entries. Re-fetch its official detail page on every
+// live run; retaining an old cached record must never count as fresh ingestion.
+const requiredApprovalRefresh=(existing.approvalIndex||[]).find(x=>
+  x?.id==='official-4946'&&x.contentKind==='APPROVAL_ANNOUNCEMENT'&&
+  x.rulePromotion===false&&x.sourceState==='DIRECT_VERIFIED'&&
+  directOfficialDetail(x.directSourceUrl||x.url)
+);
+const selectedApprovalCandidates=approvalCandidates.slice(0,120);
+if(requiredApprovalRefresh&&!selectedApprovalCandidates.some(x=>x.id==='official-4946')){
+  selectedApprovalCandidates.push({
+    id:requiredApprovalRefresh.id,title:requiredApprovalRefresh.title,
+    url:requiredApprovalRefresh.directSourceUrl||requiredApprovalRefresh.url,
+    source:'official-loan',publishedAt:requiredApprovalRefresh.publishedAt||null,score:0
+  });
+}
 async function fetchDetails(items, load){
   const results=[];
   const batchSize=8;
@@ -374,7 +390,7 @@ async function fetchDetails(items, load){
   }
   return results;
 }
-const approvalIndex=(await fetchDetails(approvalCandidates.slice(0,120),approvalRecord)).filter(Boolean);
+const approvalIndex=(await fetchDetails(selectedApprovalCandidates,approvalRecord)).filter(Boolean);
 // Preserve previously verified historical records even during partial discovery
 // or detail-fetch failures. Never refresh timestamps for retained records.
 const refreshedApprovalIds=new Set(approvalIndex.map(record=>record.id));
