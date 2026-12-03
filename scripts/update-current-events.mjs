@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {directFacebookPost,facebookTopicKey,normalizeGraphPosts,chooseLatestFacebookByTopic} from './facebook-direct-source.mjs';
 
 const HOME='https://www.dlasavingcoop.com/';
@@ -189,6 +190,13 @@ async function fetchText(url){
   return await r.text();
 }
 
+async function fetchVerifiedOfficialPage(url){
+  const r=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{'user-agent':'DLASavingCoop-Member-Assistant/1.0 (+official monitoring)'}});
+  if(!r.ok)throw new Error(`HTTP ${r.status} ${url}`);
+  const bytes=Buffer.from(await r.arrayBuffer());
+  return {body:bytes.toString('utf8'),httpStatus:r.status,contentType:r.headers.get('content-type')||'',retrievedAt:new Date().toISOString(),sha256:createHash('sha256').update(bytes).digest('hex')};
+}
+
 async function fetchFacebookGraphPosts(){
   if(!FACEBOOK_PAGE_ACCESS_TOKEN) return {status:'disabled',posts:[]};
   try{
@@ -345,9 +353,9 @@ function matchThaiDate(text,pattern){
 async function approvalRecord(item){
   const category=approvalCategory(item.title);
   if(!category||!directOfficialDetail(item.url))return null;
-  let body;
-  try{body=await fetchText(item.url)}catch{return null}
-  const plain=decode(body);
+  let fetched;
+  try{fetched=await fetchVerifiedOfficialPage(item.url)}catch{return null}
+  const body=fetched.body,plain=decode(body);
   const cutOffDate=matchThaiDate(item.title+' '+plain,/ตัดรอบเอกสารวันที่\s*(\d{1,2})\s*(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม|ม.ค.|ก.พ.|มี.ค.|เม.ย.|พ.ค.|มิ.ย.|ก.ค.|ส.ค.|ก.ย.|ต.ค.|พ.ย.|ธ.ค.)\s*(\d{2,4})/);
   const transferDate=matchThaiDate(plain,/รอบโอนเงิน(?:ใน)?\s*วัน(?:จันทร์|อังคาร|พุธ|พฤหัสบดี|ศุกร์|เสาร์|อาทิตย์)?ที่?\s*(\d{1,2})\s*(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*(\d{2,4})/);
   const firstInstallment=plain.match(/เริ่มชำระงวดแรกเดือน\s*(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*(\d{2,4})/);
@@ -361,7 +369,11 @@ async function approvalRecord(item){
     publishedAt:item.publishedAt||null,
     cutOffDate,transferDate,firstInstallmentMonth,
     documentUrl:documentLinks[0]||null,
-    lastCheckedAt:new Date().toISOString(),
+    sourceHttpStatus:fetched.httpStatus,
+    sourceContentType:fetched.contentType,
+    sourceContentSha256:fetched.sha256,
+    retrievedAt:fetched.retrievedAt,
+    lastCheckedAt:fetched.retrievedAt,
     summary:'ตรวจประกาศผลอนุมัติจากเว็บไซต์สหกรณ์ ไม่ยืนยันผลรายบุคคล'
   });
 }
