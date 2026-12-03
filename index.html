@@ -1568,6 +1568,29 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
     if(/ประสบภัย|น้ำท่วม|อุทกภัย|ไฟไหม้|อัคคีภัย|วาตภัย|พายุ|บ้าน.*เสียหาย|ทรัพย์สิน.*เสียหาย/.test(q)&&!/กู้|เงินกู้/.test(q))return 'disaster';
     return null;
   }
+  function welfareMenuNavigation(input){
+    const q=norm(input),aliases={
+      childbirth:/^(?:สวัสดิการเพื่อการคลอดบุตร|สวัสดิการคลอดบุตร|คลอดบุตร|เงินช่วยคลอด|ค่าคลอด)$/i,
+      marriage:/^(?:สวัสดิการเพื่อการสมรส|สวัสดิการสมรส|สมรส|แต่งงาน)$/i,
+      religion:/^(?:สวัสดิการเพื่อการศาสนา|สวัสดิการศาสนา|ศาสนา|อุปสมบท)$/i,
+      graduation:/^(?:สวัสดิการเพื่อการสำเร็จการศึกษา|สวัสดิการสำเร็จการศึกษา|สำเร็จการศึกษา)$/i,
+      gratuity:/^(?:สวัสดิการบำเหน็จสมาชิก|บำเหน็จสมาชิก)$/i,
+      memberDeath:/^(?:เงินสงเคราะห์กรณีสมาชิกถึงแก่กรรม|สมาชิกถึงแก่กรรม|สมาชิกเสียชีวิต)$/i,
+      familyDeath:/^(?:เงินสงเคราะห์กรณีบุคคลในครอบครัวถึงแก่กรรม|บุคคลในครอบครัวถึงแก่กรรม|ครอบครัวเสียชีวิต)$/i,
+      disaster:/^(?:เงินสงเคราะห์กรณีผู้ประสบภัย|ผู้ประสบภัย|สวัสดิการผู้ประสบภัย)$/i
+    };
+    const kind=Object.keys(aliases).find(key=>aliases[key].test(q));
+    if(!kind)return null;
+    const flow=WELFARE_FLOWS[kind];
+    return res('welfare_topic_navigation',flow.title+' — เลือกคำถามที่ต้องการตรวจสอบได้เลยครับ',{
+      decision:'NAVIGATION_ONLY',status:'หัวข้อสวัสดิการ',requiredFact:'welfareKind',
+      details:['เมนูนี้ใช้เลือกหัวข้อและเริ่มถามข้อมูลเท่านั้น ยังไม่ใช่การรับรองสิทธิหรือจำนวนเงิน','ระบบจะตรวจหลักเกณฑ์และวันที่มีผลก่อนตอบเรื่องคุณสมบัติ วงเงิน หรือกำหนดยื่น'],
+      actions:[['📄 แบบคำขอและหลักเกณฑ์สวัสดิการ',S.welfareForms],['☎️ ติดต่อเจ้าหน้าที่สวัสดิการ','tel:0815157253']],
+      sources:[src('แบบฟอร์มและหลักเกณฑ์สวัสดิการ',S.welfareForms),src('ระเบียบสวัสดิการสมาชิก',S.welfareRule)],
+      followups:[flow.title+' มีสิทธิหรือไม่',flow.title+' ใช้เอกสารอะไร','หลักเกณฑ์'+flow.title]
+    });
+  }
+
   function startWelfareFlow(q){
     const kind=welfareKindFromQuestion(q); if(!kind)return null;
     if(!/(?:ได้ไหม|ได้มั้ย|มีสิทธิ|ขอได้|รับได้|ได้เท่าไร|ได้เท่าไหร่|กี่บาท|ช่วยเท่าไร|เท่าไหร่)/.test(q))return null;
@@ -3408,7 +3431,7 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
         result=answer(query);
       }
     }else if(prior?.intent==='welfare_all'&&prior.followups?.some(x=>norm(x)===raw)){
-      query=raw;result=answer(query);
+      query=raw;result=welfareMenuNavigation(raw)||answer(raw);
     }else if(prior?.requiredFact==='educationPurpose'&&choice){
       query=raw+' '+state.question;result=answer(query);
     }else if(prior?.requiredFact==='grossMonthlyIncome'&&/^\d[\d,]*(?:\s*บาท)?$/.test(raw)){
@@ -3865,28 +3888,6 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
         actions:[['❤️ แบบคำขอและหลักเกณฑ์สวัสดิการ',S.welfareForms],['☎️ ติดต่อเจ้าหน้าที่สวัสดิการ','tel:0815157253'],['รายชื่อเจ้าหน้าที่','#staff-directory']],
         sources:[src('แบบฟอร์มและหลักเกณฑ์สวัสดิการ',S.welfareForms),src('ระเบียบสวัสดิการสมาชิก',S.welfareRule)],
         followups:[...welfareTypes,'ทุนการศึกษาบุตร']
-      });
-    }
-    const welfareMenuAliases={
-      childbirth:/^(?:สวัสดิการเพื่อการคลอดบุตร|สวัสดิการคลอดบุตร|คลอดบุตร|เงินช่วยคลอด|ค่าคลอด)$/i,
-      marriage:/^(?:สวัสดิการเพื่อการสมรส|สวัสดิการสมรส|สมรส|แต่งงาน)$/i,
-      religion:/^(?:สวัสดิการเพื่อการศาสนา|สวัสดิการศาสนา|ศาสนา|อุปสมบท)$/i,
-      graduation:/^(?:สวัสดิการเพื่อการสำเร็จการศึกษา|สวัสดิการสำเร็จการศึกษา|สำเร็จการศึกษา)$/i,
-      gratuity:/^(?:สวัสดิการบำเหน็จสมาชิก|บำเหน็จสมาชิก)$/i,
-      memberDeath:/^(?:เงินสงเคราะห์กรณีสมาชิกถึงแก่กรรม|สมาชิกถึงแก่กรรม|สมาชิกเสียชีวิต)$/i,
-      familyDeath:/^(?:เงินสงเคราะห์กรณีบุคคลในครอบครัวถึงแก่กรรม|บุคคลในครอบครัวถึงแก่กรรม|ครอบครัวเสียชีวิต)$/i,
-      disaster:/^(?:เงินสงเคราะห์กรณีผู้ประสบภัย|ผู้ประสบภัย|สวัสดิการผู้ประสบภัย)$/i
-    };
-    const welfareMenuKind=Object.keys(welfareMenuAliases).find(kind=>welfareMenuAliases[kind].test(q));
-    if(welfareMenuKind){
-      const flow=WELFARE_FLOWS[welfareMenuKind];
-      return res('welfare_topic_navigation',flow.title+' — เลือกคำถามที่ต้องการตรวจสอบได้เลยครับ',{
-        decision:'NAVIGATION_ONLY',status:'หัวข้อสวัสดิการ',
-        requiredFact:'welfareKind',
-        details:['เมนูนี้ใช้เลือกหัวข้อและเริ่มถามข้อมูลเท่านั้น ยังไม่ใช่การรับรองสิทธิหรือจำนวนเงิน','ระบบจะตรวจหลักเกณฑ์และวันที่มีผลก่อนตอบเรื่องคุณสมบัติ วงเงิน หรือกำหนดยื่น'],
-        actions:[['📄 แบบคำขอและหลักเกณฑ์สวัสดิการ',S.welfareForms],['☎️ ติดต่อเจ้าหน้าที่สวัสดิการ','tel:0815157253']],
-        sources:[src('แบบฟอร์มและหลักเกณฑ์สวัสดิการ',S.welfareForms),src('ระเบียบสวัสดิการสมาชิก',S.welfareRule)],
-        followups:[flow.title+' มีสิทธิหรือไม่',flow.title+' ใช้เอกสารอะไร','หลักเกณฑ์'+flow.title]
       });
     }
     if(/^(?:หุ้น|หุ้นและทุนเรือนหุ้น)$/.test(q))return shareOverview();
