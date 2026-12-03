@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {runHistoricalSuite,historicalSuites} from '../tests/helpers/run-historical-suite.mjs';
