@@ -280,23 +280,11 @@
       "announcementDate": null
     },
     "welfareChildbirth": {
-      "status": "VERIFIED",
-      "effectiveFrom": "2023-08-11",
-      "source": "https://drive.google.com/file/d/1Xzby7B_dQqS3Uwn6dfXp07h7OxgW_M9I/view?usp=drivesdk",
-      "memberTypes": [
-        "member",
-        "associate_member"
-      ],
-      "legalChildOnly": true,
-      "adoptedChildExcluded": true,
-      "amountBahtPerChild": 1000,
-      "maxChildren": 3,
-      "ifBothParentsMembersOnlyOneClaim": true,
-      "claimDeadlineDays": 120,
-      "deadlineFrom": "birth_notification_date",
-      "version": "VERSION_NOT_RECORDED",
-      "evidenceState": "EXISTING_VERIFIED_RULE",
-      "announcementDate": null
+      "status": "UNVERIFIED",
+      "source": "https://dlasavingcoop.com/show.php?No=2700",
+      "version": "PENDING_VERIFICATION",
+      "evidenceState": "PENDING_SOURCE_VERIFICATION",
+      "verificationNote": "The current official welfare index links to a childbirth criteria attachment, but the attachment content and current effective version have not been independently verified. Do not use legacy extracted amounts, eligibility conditions, or deadlines."
     },
     "welfareMarriage": {
       "status": "VERIFIED",
@@ -1459,10 +1447,11 @@
     },
     "welfare": {
       "childbirth": {
-        "status": "VERIFIED_CURRENT",
-        "decisionMode": "GUIDED_RULE_DECISION",
-        "source": "https://www.dlasavingcoop.com/show.php?No=775",
-        "rule": "welfareChildbirth"
+        "status": "EVIDENCE_LOCK",
+        "decisionMode": "SOURCE_NAVIGATION_ONLY",
+        "source": "https://dlasavingcoop.com/show.php?No=2700",
+        "rule": "welfareChildbirth",
+        "reason": "Current official attachment content and effective version are not verified."
       },
       "marriage": {
         "status": "VERIFIED_CURRENT",
