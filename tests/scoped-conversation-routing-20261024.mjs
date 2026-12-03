@@ -69,7 +69,7 @@ for(const q of ['ใครมีสิทธิ','ยื่นเมื่อไ
 }
 for(const start of ['สวัสดิการคลอดบุตร','ทุนการศึกษาบุตรสมาชิก','สมัครสมาชิกสหกรณ์']){
  const t=app.conversationTurn('ติดตามผลอย่างไร',app.conversationTurn(start).state,{continuation:true});
- if(start==='สวัสดิการคลอดบุตร'){assert.equal(t.result.intent,'freshness_evidence_lock');assert.equal(t.result.decision,'EVIDENCE_LOCK');assert.ok(t.result.actions.some(a=>a[1].includes('No=2700')));}
+ if(start==='สวัสดิการคลอดบุตร'){assert.equal(t.result.intent,'scoped_application_tracking_handoff');assert.equal(t.result.decision,'SAFE_HANDOFF');assert.match(t.result.answer,/ติดตามคำขอสวัสดิการคลอดบุตร/);assert.ok(t.result.actions.some(a=>a[1].includes('contact'))||t.result.sources.some(a=>a.url?.includes('contact')));}
  else {assert.equal(t.result.intent,'scoped_application_tracking_handoff');assert.equal(t.result.decision,'SAFE_HANDOFF');assert.doesNotMatch(t.result.answer,/เป็นเอกสารเรื่องใด|บริการใด|ต้องการติดตามเอกสาร/);}
 }
 {
