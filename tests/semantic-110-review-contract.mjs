@@ -14,6 +14,8 @@ if(report.runtimeIndexBlobSHA!==hash||report.sourceMonitorBlobSHA!==monitorHash)
  assert.equal(candidate.previousRuntimeIndexBlobSHA,report.runtimeIndexBlobSHA,'candidate must retain the previously reviewed runtime reference');
  assert.equal(candidate.sourceMonitorBlobSHA,monitorHash,'candidate must bind the exact source-monitor blob');
  assert.equal(candidate.rows.length,220,'candidate must contain 110 monitored and 110 unmonitored comparisons');
+ assert.ok(Number.isFinite(Date.parse(candidate.fixtureTime)),'candidate fixture time must be explicit');
+ assert.ok(candidate.rows.every(x=>x.domain&&x.turn&&x.question&&Array.isArray(x.sourceRefs)&&x.sourceRefs.length>0),'each candidate comparison must retain source evidence');
  assert.equal(candidate.rows.filter(x=>x.monitored===false).length,110);
  assert.equal(candidate.rows.filter(x=>x.monitored===true).length,110);
  assert.ok(candidate.rows.every(x=>x.reviewAccepted===false&&x.reviewStatus==='PENDING_HUMAN_REVIEW'),'no candidate row may be treated as human-approved');
