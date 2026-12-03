@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {directFacebookPost,facebookTopicKey,normalizeGraphPosts,chooseLatestFacebookByTopic} from './facebook-direct-source.mjs';
 
 const HOME='https://www.dlasavingcoop.com/';
@@ -65,6 +66,7 @@ const TH_MONTHS={
   'กรกฎาคม':7,'กรกฏาคม':7,'สิงหาคม':8,'กันยายน':9,'ตุลาคม':10,'พฤศจิกายน':11,'ธันวาคม':12,
   'ก.ค.':7,'ส.ค.':8,'ก.ย.':9,'ต.ค.':10,'พ.ย.':11,'ธ.ค.':12
 };
+const fetchMetadata=new Map();
 
 function decode(s=''){
   return s
@@ -186,7 +188,9 @@ function prettyDate(iso){
 async function fetchText(url){
   const r=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{'user-agent':'DLASavingCoop-Member-Assistant/1.0 (+official monitoring)'}});
   if(!r.ok) throw new Error(`${r.status} ${url}`);
-  return await r.text();
+  const body=await r.text();
+  fetchMetadata.set(url,{status:r.status,fetchedAt:new Date().toISOString()});
+  return body;
 }
 
 async function fetchFacebookGraphPosts(){
@@ -352,6 +356,7 @@ async function approvalRecord(item){
   const transferDate=matchThaiDate(plain,/รอบโอนเงิน(?:ใน)?\s*วัน(?:จันทร์|อังคาร|พุธ|พฤหัสบดี|ศุกร์|เสาร์|อาทิตย์)?ที่?\s*(\d{1,2})\s*(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*(\d{2,4})/);
   const firstInstallment=plain.match(/เริ่มชำระงวดแรกเดือน\s*(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*(\d{2,4})/);
   const firstInstallmentMonth=firstInstallment?thaiDateToISO(1,firstInstallment[1],firstInstallment[2]):null;
+  const fetched=fetchMetadata.get(item.url);
   const documentLinks=[...body.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>/gi)]
     .map(m=>{try{return new URL(m[1],item.url).toString()}catch{return null}})
     .filter(u=>u&&/^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\//.test(u));
@@ -361,11 +366,29 @@ async function approvalRecord(item){
     publishedAt:item.publishedAt||null,
     cutOffDate,transferDate,firstInstallmentMonth,
     documentUrl:documentLinks[0]||null,
-    lastCheckedAt:new Date().toISOString(),
+    httpStatus:fetched?.status??null,
+    contentHash:createHash('sha256').update(body,'utf8').digest('hex'),
+    lastCheckedAt:fetched?.fetchedAt||new Date().toISOString(),
     summary:'ตรวจประกาศผลอนุมัติจากเว็บไซต์สหกรณ์ ไม่ยืนยันผลรายบุคคล'
   });
 }
 const approvalCandidates=allCandidates.filter(x=>approvalCategory(x.title)&&directOfficialDetail(x.url));
+// The requested historical approval remains searchable after it falls outside the
+// first 120 current listing entries. Re-fetch its official detail page on every
+// live run; retaining an old cached record must never count as fresh ingestion.
+const requiredApprovalRefresh=(existing.approvalIndex||[]).find(x=>
+  x?.id==='official-4946'&&x.contentKind==='APPROVAL_ANNOUNCEMENT'&&
+  x.rulePromotion===false&&x.sourceState==='DIRECT_VERIFIED'&&
+  directOfficialDetail(x.directSourceUrl||x.url)
+);
+const selectedApprovalCandidates=approvalCandidates.slice(0,120);
+if(requiredApprovalRefresh&&!selectedApprovalCandidates.some(x=>x.id==='official-4946')){
+  selectedApprovalCandidates.push({
+    id:requiredApprovalRefresh.id,title:requiredApprovalRefresh.title,
+    url:requiredApprovalRefresh.directSourceUrl||requiredApprovalRefresh.url,
+    source:'official-loan',publishedAt:requiredApprovalRefresh.publishedAt||null,score:0
+  });
+}
 async function fetchDetails(items, load){
   const results=[];
   const batchSize=8;
@@ -374,7 +397,7 @@ async function fetchDetails(items, load){
   }
   return results;
 }
-const approvalIndex=(await fetchDetails(approvalCandidates.slice(0,120),approvalRecord)).filter(Boolean);
+const approvalIndex=(await fetchDetails(selectedApprovalCandidates,approvalRecord)).filter(Boolean);
 // Preserve previously verified historical records even during partial discovery
 // or detail-fetch failures. Never refresh timestamps for retained records.
 const refreshedApprovalIds=new Set(approvalIndex.map(record=>record.id));
