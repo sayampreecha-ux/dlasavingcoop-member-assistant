@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {runHistoricalSuite,historicalSuites} from '../tests/helpers/run-historical-suite.mjs';
-const root=new URL('../',import.meta.url),tests=fs.readdirSync(new URL('../tests/',import.meta.url)).filter(x=>/\\.(?:mjs|cjs)$/.test(x)).sort();
+const root=new URL('../',import.meta.url),tests=fs.readdirSync(new URL('../tests/',import.meta.url)).filter(x=>/\.(?:mjs|cjs)$/.test(x)).sort();
 const cwd=fileURLToPath(root);
 const monitorFetch=spawnSync('git',['fetch','--no-tags','--depth=1','origin','refs/heads/official-source-monitor'],{cwd,encoding:'utf8'});
 if(monitorFetch.error||monitorFetch.status!==0)throw new Error('Cannot refresh published official-source-monitor snapshot: '+(monitorFetch.error?.message||monitorFetch.stderr));
