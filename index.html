@@ -3854,6 +3854,19 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
   function answer(input){
     if(norm(input)==='เงินกู้พิเศษเพื่อพัฒนาคุณภาพชีวิต (รวมหนี้)')return answer('กู้รวมหนี้');
     const q=norm(input);
+    // Welfare menu navigation is a public index, not an eligibility or amount claim.
+    // Resolve it before freshness/evidence gating so pending source review cannot hide the submenu.
+    if(/^(?:สวัสดิการ|สวัสดิการทั้งหมด|สวัสดิการมีกี่แบบ|สวัสดิการมีกี่ประเภท|สวัสดิการมีอะไรบ้าง)$/.test(q)){
+      const welfareTypes=Object.values(WELFARE_FLOWS).map(flow=>flow.title);
+      return res('welfare_all','สวัสดิการสมาชิกมี '+welfareTypes.length+' ประเภท เลือกหัวข้อที่ต้องการได้เลยครับ\\n'+welfareTypes.map((name,i)=>(i+1)+'. '+name).join('\\n'),{
+        status:'เมนูภาพรวมสวัสดิการสมาชิก',
+        decision:'NAVIGATION_ONLY',
+        details:['เลือกหัวข้อเพื่อเริ่มตรวจข้อมูลตามกระบวนการของประเภทนั้น','การแสดงเมนูไม่ใช่การยืนยันสิทธิหรือจำนวนเงิน; คำถามสิทธิและตัวเลขยังต้องผ่านการตรวจหลักเกณฑ์ฉบับที่มีผล','ฌาปนกิจสงเคราะห์เป็นบริการของสมาคม แยกจากสวัสดิการสมาชิก 8 ประเภท'],
+        actions:[['❤️ เปิดแบบ/หลักเกณฑ์สวัสดิการทั้งหมด',S.welfareForms],['☎️ งานสวัสดิการ 081-515-7253','tel:0815157253'],['☎️ รายชื่อเจ้าหน้าที่','#staff-directory']],
+        sources:[src('แบบฟอร์มและหลักเกณฑ์สวัสดิการ',S.welfareForms),src('ระเบียบสวัสดิการสมาชิก',S.welfareRule)],
+        followups:[...welfareTypes,'ทุนการศึกษาบุตร']
+      });
+    }
     if(/^(?:หุ้น|หุ้นและทุนเรือนหุ้น)$/.test(q))return shareOverview();
     const announcement=approvalAnswer(q);
     if(announcement)return announcement;
