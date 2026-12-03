@@ -13,10 +13,13 @@ if(monitorCommit.status!==0||monitorBlob.status!==0||monitorContent.status!==0)t
 const publishedMonitor=JSON.parse(monitorContent.stdout);
 const monitorAge=Date.now()-Date.parse(publishedMonitor.lastSyncAt||'');
 if(!Array.isArray(publishedMonitor.monitors)||!publishedMonitor.monitors.length||!Number.isFinite(monitorAge)||monitorAge<0||monitorAge>72*3600000||publishedMonitor.monitors.some(m=>!m.lastSuccessfulCheck||m.lastError))throw new Error('Published official-source-monitor is stale or incomplete');
-fs.writeFileSync(new URL('../data/official-source-monitor.json',import.meta.url),monitorContent.stdout);
+fs.mkdirSync(path.join(cwd,'review-evidence'),{recursive:true});
+const publishedMonitorPath=path.join(cwd,'review-evidence','published-official-source-monitor.json');
+fs.writeFileSync(publishedMonitorPath,monitorContent.stdout);
 console.log('PUBLISHED_MONITOR_SNAPSHOT',JSON.stringify({commit:monitorCommit.stdout.trim(),blob:monitorBlob.stdout.trim(),lastSyncAt:publishedMonitor.lastSyncAt,monitorCount:publishedMonitor.monitors.length}));
 const results=[];
-const candidate=spawnSync(process.execPath,['scripts/generate-semantic-review-candidate.mjs'],{cwd,stdio:'inherit'});
+const semanticReviewTime=new Date().toISOString();
+const candidate=spawnSync(process.execPath,['scripts/generate-semantic-review-candidate.mjs'],{cwd,stdio:'inherit',env:{...process.env,SEMANTIC_MONITOR_PATH:publishedMonitorPath,SEMANTIC_REVIEW_TIME:semanticReviewTime}});
 results.push({script:'scripts/generate-semantic-review-candidate.mjs',fixture:true,status:candidate.status,signal:candidate.signal,error:candidate.error?.message,passed:!candidate.error&&candidate.status===0});
 console.log('RELEASE_SUITE_RESULT',JSON.stringify(results.at(-1)));
 for(const [script,args]of [['scripts/sync-rule-authority.mjs',['--check']],['scripts/sync-official-runtime.mjs',['--check']],['scripts/sync-service-evidence.mjs',['--check']],...tests.map(x=>['tests/'+x,[]])]){
