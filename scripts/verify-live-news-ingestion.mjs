@@ -58,7 +58,7 @@ try{
  assert.equal(approval.rulePromotion,false,'approval announcement must never promote loan rules');
  assert.equal(approval.directSourceUrl,approval.url,'direct official detail URL');
  assert.equal(approval.sourceHttpStatus,200,'official page HTTP response');
- assert.match(approval.sourceContentType,/text\\/html/i,'official page content type');
+ assert.match(approval.sourceContentType,/text\/html/i,'official page content type');
  assert.match(approval.sourceContentSha256,/^[a-f0-9]{64}$/,'SHA-256 of exact official HTML response bytes');
  assert.ok(Number.isFinite(Date.parse(approval.retrievedAt)),'retrieved timestamp');
  assert.ok(Date.now()-Date.parse(approval.retrievedAt)<5*60*1000,'cold-start retrieval must be fresh');
