@@ -74,7 +74,7 @@ const openCalculatorPopup=async(page,link,width,entry)=>{
   for(const opened of children){opened.off('requestfailed',requestFailed);opened.off('response',response);}
  }
 };
-try{for(const width of [390,1365]){
+try{for(const width of [390,430,1365,1920]{
  const page=await browser.newPage({viewport:{width,height:900}}),errors=[];
  page.on('pageerror',e=>errors.push(String(e)));
  await setLocalReviewedClock(page,process.env.MEMBER_APP_URL||'http://127.0.0.1:'+server.address().port);await page.goto(process.env.MEMBER_APP_URL||'http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
