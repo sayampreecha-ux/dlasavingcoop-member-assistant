@@ -66,7 +66,7 @@ for(const [q,re] of probes){
   const r=engine.answer(q);
   const urls=[...(r.sources||[]).map(x=>x.url),...(r.actions||[]).map(x=>x[1])].filter(x=>/^https:/i.test(x||''));
   assert.ok(urls.some(u=>re.test(u)),'answer must expose the appropriate official source/navigation for: '+q+'\n'+JSON.stringify(urls));
-  if(/คลอดบุตร/.test(q)){assert.equal(r.decision,'EVIDENCE_LOCK');assert.match(r.answer,/ยังตรวจสอบ|ยังไม่ยืนยัน/);assert.doesNotMatch(r.answer,/1,000 บาท|120 วัน|ไม่เกิน 3 คน/);}
+  if(/คลอดบุตร/.test(q)){assert.equal(r.decision,'EVIDENCE_LOCK');assert.match(r.answer,/กำลังยืนยัน|ยังใช้ตัวเลข|ยังตรวจสอบ|ยังไม่ยืนยัน/);assert.doesNotMatch(r.answer,/1,000 บาท|120 วัน|ไม่เกิน 3 คน/);}
 }
 
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');

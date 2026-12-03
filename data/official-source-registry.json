@@ -310,6 +310,31 @@
       "url": "https://dlasavingcoop.com/show.php?No=2700",
       "domains": [
         "welfare"
+      ],
+      "lastSuccessfulCheck": "2026-10-09T00:35:49.849Z",
+      "fingerprint": "87b9c5eb757342489d377e87e8df83038c56a864ac54e3faddcab3b5ada686e4",
+      "etag": null,
+      "lastModified": null,
+      "lastError": null,
+      "documentIds": [
+        "doc-0bdee7a1211d9f36ac5f",
+        "doc-641b6c35c87d893b9f81",
+        "doc-c797f7304e5a2eeed536",
+        "doc-1d1b823f62367b8ac76b",
+        "doc-6d2dd2b4c2ff9bb52767",
+        "doc-2bda8b150e6ede30db0b",
+        "doc-5476d4b6e6379de0d9de",
+        "doc-c95397058d0a257d5975",
+        "doc-3ee9e5840c54fc278de7",
+        "doc-ae58b7e1deb33c8a092f",
+        "doc-292aec9754a67cfe66a3",
+        "doc-b34482b0b36c4d291e88",
+        "doc-787ca12f33b15dda3b93",
+        "doc-b9424edb5f684b8e006a",
+        "doc-fc2538abe94c6ec5bcad",
+        "doc-e909a93ea5d8fd9416a9",
+        "doc-7be441d9175bba3b9789",
+        "doc-a026f3761886f3c5706d"
       ]
     },
     {
