@@ -1,5 +1,8 @@
 name: Member assistant validation (no deployment)
 on:
+  pull_request:
+    branches: [main]
+    paths: ["index.html", "data/**", "tests/**", "scripts/**", ".github/workflows/member-assistant-validation.yml"]
   push:
     branches: [fix/share-menu-member-portal]
   workflow_dispatch:
