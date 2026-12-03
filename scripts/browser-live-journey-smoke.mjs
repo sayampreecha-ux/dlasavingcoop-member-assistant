@@ -26,6 +26,18 @@ try{for(const width of [390,1365]){
  for(const [q,expect]of [['เงินกู้มีกี่แบบ',/ประเภท/],['สวัสดิการมีกี่แบบ',/สวัสดิการ/],['แบบฟอร์มทั้งหมด',/แบบ/],['ยอดหนี้ของผมเหลือเท่าไร',/สมาชิก/]]){
   await page.locator('#homeBtn').click();await page.locator('[data-q="'+q+'"]').click();await page.locator('#out .body').waitFor();assert.match(await read(),expect);pass++;
  }
+ // Welfare navigation is public and must survive a pending official-source monitor.
+ await page.locator('#homeBtn').click();
+ await page.locator('[data-q="สวัสดิการมีกี่แบบ"]').click();
+ const welfareText=await page.locator('#out .body').textContent();
+ for(const label of ['สวัสดิการเพื่อการคลอดบุตร','สวัสดิการเพื่อการสมรส','สวัสดิการเพื่อการศาสนา','สวัสดิการเพื่อการสำเร็จการศึกษา','สวัสดิการบำเหน็จสมาชิก','เงินสงเคราะห์กรณีสมาชิกถึงแก่กรรม','เงินสงเคราะห์กรณีบุคคลในครอบครัวถึงแก่กรรม','เงินสงเคราะห์กรณีผู้ประสบภัย'])assert.ok(welfareText.includes(label),'missing welfare menu item: '+label);
+ await page.locator('#out .follow').getByRole('button',{name:'สวัสดิการเพื่อการคลอดบุตร',exact:true}).click();
+ assert.match(await page.locator('#out .body').textContent(),/สวัสดิการเพื่อการคลอดบุตร/);
+ await page.locator('#out .follow').getByRole('button',{name:'สวัสดิการเพื่อการคลอดบุตร มีสิทธิหรือไม่',exact:true}).click();
+ const welfareEligibility=await page.locator('#out .body').textContent();
+ assert.ok(/คลอดบุตร|สวัสดิการ|หลักเกณฑ์/.test(welfareEligibility),'welfare follow-up lost its domain');
+ assert.doesNotMatch(welfareEligibility,/เงินกู้ประเภทไหน|ต้องการสอบถามเงินกู้/,'welfare follow-up routed to loans');
+ pass+=3;
  // Typed follow-up, not just a chip click.
  await ask('ย้ายไปทำงานอีกจังหวัด ต้องแจ้งอะไรบ้าง');await page.getByLabel('ตอบข้อมูลเพิ่มเติม',{exact:true}).fill('ย้ายต้นสังกัด');await page.getByRole('button',{name:'ส่งคำตอบ',exact:true}).click();assert.match(await read(),/สำเนาคำสั่ง/);pass++;
  assert.deepEqual(errors,[]);await page.close();
