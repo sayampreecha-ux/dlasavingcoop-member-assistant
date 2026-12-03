@@ -8,7 +8,7 @@ if(!url){server=http.createServer((req,res)=>{const p=decodeURIComponent(new URL
 const products=[['restructure','กู้ปรับโครงสร้างหนี้','1M2ofeoulfojGqyi254wOWE-F-5wpSSNm',/ต้นเงิน ดอกเบี้ย ค่าใช้จ่ายดำเนินคดี และเงินประกันชีวิต/,/7\.50% ต่อปี มีเฉลี่ยคืน/,/ย้อนหลัง 1 เดือน/,'1cxhpuEP_Tfa4dNp0kwVPOSrr5KoAV-dY'],['guarantor','กู้ในฐานะผู้ค้ำประกัน','1q61Ub_I6AafeRXs0t65_3oVyh28N5r0K',/รวมกับหนี้เงินกู้สามัญประเภทอื่น.*2,000,000 บาท/,/2\.00% ต่อปี ไม่มีเฉลี่ยคืน/,/ย้อนหลัง 3 เดือน/,'1ZjfxQntcenz5DfpWSd4owcM6zOwEHfW8']];
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),results=[];
 async function record(page,width,id,fn){const row={width,id,status:'PASS'};try{await fn(row);}catch(e){row.status='FAIL';row.error=e.message;}await page.screenshot({path:path.join(evidence,`${width}-${id}.png`),fullPage:true});results.push(row);console.log('DEBT_LOAN_UI',JSON.stringify(row));}
-try{for(const width of [390,430,1365,1920]{
+try{for(const width of [390,430,1365,1920]){
  const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'networkidle'});
  const ask=async q=>{await page.locator('#homeBtn').click();await page.locator('#q').fill(q);await page.locator('#q').press('Enter');return page.locator('#out .body').innerText();};
  for(const [id,q,source,amount,rate,salary,form]of products){
