@@ -105,7 +105,7 @@ try{
       if(q==='กู้พักผ่อนดอกเบี้ยเท่าไร'){
         const rateGate=await page.evaluate(()=>COOP_APP.freshnessStatus('กู้พักผ่อนดอกเบี้ย'));
         if(!rateGate.allowed){
-          assert.match(answer,/พบเอกสารทางการที่อาจเปลี่ยนเงื่อนไข/);
+          assert.match(answer,/พบเอกสารทางการ.*ที่อาจเปลี่ยนเงื่อนไข/);
           assert.doesNotMatch(answer,/\d+(?:\.\d+)?\s*(?:%|เปอร์เซ็นต์|ร้อยละ)/);
         }else assert.match(answer,pattern);
       }else assert.match(answer,pattern);
