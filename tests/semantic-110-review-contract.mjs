@@ -38,8 +38,6 @@ assert.equal(counts.CORRECT,report.summary.CORRECT);assert.equal(counts.SAFE_HAN
 console.log('110 full answers + exact sourceRefs match independently authored review; '+JSON.stringify(counts));
 
 // Apply the same published monitor as Browser and preserve its separate locked variant.
-const monitorBytes=fs.readFileSync(new URL('../data/official-source-monitor.json',import.meta.url));
-const monitorHash=createHash('sha1').update(Buffer.from(`blob ${monitorBytes.length}\0`)).update(monitorBytes).digest('hex');
 assert.equal(report.sourceMonitorBlobSHA,monitorHash,'reviewed monitor snapshot changed');
 const monitored=loadMemberEngine();monitored.applySourceMonitor(JSON.parse(monitorBytes));
 state=undefined;domain=undefined;let variants=0;
