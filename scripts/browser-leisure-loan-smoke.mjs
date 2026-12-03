@@ -17,8 +17,8 @@ if(!url){
 }
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});let pass=0;
 try{
-  const viewports=process.env.LEISURE_VIEWPORT_WIDTH ? [Number(process.env.LEISURE_VIEWPORT_WIDTH)] : [390,1365];
-  assert.ok(viewports.every(w=>[390,1365].includes(w)),'Only supported mobile/desktop viewport widths');
+  const viewports=process.env.LEISURE_VIEWPORT_WIDTH ? [Number(process.env.LEISURE_VIEWPORT_WIDTH)] : [390,430,1365,1920];
+  assert.ok(viewports.every(w=>[390,430,1365,1920].includes(w)),'Only supported mobile/desktop viewport widths');
   for(const width of viewports){
     const page=await browser.newPage({viewport:{width,height:900}}),errors=[];
     page.on('pageerror',e=>errors.push(String(e)));
