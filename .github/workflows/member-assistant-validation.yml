@@ -1,7 +1,7 @@
 name: Member assistant validation (no deployment)
 on:
   push:
-    branches: [fix/share-menu-member-portal]
+    branches: [fix/share-menu-member-portal, fix/welfare-menu-before-evidence-lock-20261203]
   workflow_dispatch:
 permissions:
   contents: read
@@ -117,6 +117,9 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.62.1
           npx playwright install chromium
           node -e "(async()=>{const b=await require('playwright').chromium.launch({headless:true,args:['--no-sandbox']});const p=await b.newPage();await p.goto('about:blank');await b.close();console.log('CHROMIUM_LAUNCH_PASS')})().catch(e=>{console.error(e);process.exit(1)})"
+      - name: Welfare menu mobile and desktop acceptance
+        if: success() || failure()
+        run: node scripts/browser-welfare-menu-acceptance.mjs
       - name: Thai member guide UX mobile and desktop
         if: success() || failure()
         run: node scripts/browser-member-guide-smoke.mjs
