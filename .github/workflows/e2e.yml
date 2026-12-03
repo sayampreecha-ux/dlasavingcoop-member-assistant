@@ -60,15 +60,9 @@ jobs:
           if-no-files-found: error
       - name: Loan scenario acceptance on mobile and desktop
         run: node scripts/browser-loan-scenarios-smoke.mjs
-      - name: Independent leisure browser diagnostic - mobile 390px
-        env:
-          LEISURE_VIEWPORT_WIDTH: '390'
-          LEISURE_SCREENSHOT_DIR: browser-diagnostics
-        run: node scripts/browser-leisure-loan-smoke.mjs
-      - name: Independent leisure browser diagnostic - desktop 1365px
+      - name: Independent leisure browser diagnostics - all four viewports
         if: success() || failure()
         env:
-          LEISURE_VIEWPORT_WIDTH: '1365'
           LEISURE_SCREENSHOT_DIR: browser-diagnostics
         run: node scripts/browser-leisure-loan-smoke.mjs
       - name: Upload independent browser diagnostics
