@@ -3013,6 +3013,7 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
     if(previousTopic==='scholarship'&&!loanProduct(q)&&!questionDomain(q)&&/เอกสาร|หลักฐาน|ขั้นตอน|สมัคร|คุณสมบัติ|ได้เท่า|กี่บาท|กี่ทุน|กี่คน|กี่ประเภท|ใครขอ|รับสมัคร|ยื่น|หมดเขต|ประกาศผล|คะแนน/.test(q))return 'ทุนการศึกษาบุตร '+q;
     if(previousTopic==='leisureLoanCurrent'&&!isLeisureLoan(q)&&!loanProduct(q)&&/เอกสาร|หลักฐาน|ค้ำ|หลักประกัน|วงเงิน|งวด|ดอกเบี้ย|คุณสมบัติ|เงื่อนไข|สิ้นสุด|หมดเขต|ยื่น|เฉลี่ยคืน/.test(q)&&!/สวัสดิการ|เงินฝาก|สมัครสมาชิก|ลาออก|ฌาปนกิจ|ปันผล/.test(q))return 'กู้เพื่อการพักผ่อน '+q;
     if(previousTopic.startsWith('welfare:')&&!questionDomain(q)&&!welfareKindFromQuestion(q)&&/เอกสาร|หลักฐาน|ขั้นตอน|ทำอย่างไร|ทำยังไง/.test(q))return WELFARE_FLOWS[previousTopic.slice(8)].title+' '+q;
+    if(previousTopic==='welfare:childbirth'&&!questionDomain(q)&&!loanProduct(q)&&!/คลอดบุตร|คลอดลูก/.test(q))return 'สวัสดิการคลอดบุตร '+q;
     if(previousTopic==='welfareDisaster'&&!questionDomain(q)&&/เอกสาร|หลักฐาน|ขั้นตอน|ทำยังไง|ทำอย่างไร/.test(q))return 'สวัสดิการน้ำท่วม '+q;
     if(previousTopic==='depositSpecial'&&!loanProduct(q)&&(!questionDomain(q)||questionDomain(q)==='deposit')&&!/สมาคม|ฌาปนกิจ|ประจำ|ออมทรัพย์ธรรมดา/.test(q))return 'ฝากพิเศษ '+q;
     if(previousTopic==='resignation' && /^(?:แล้ว)?(?:ถ้า)?(?:มี)?(?:ภาระ|หนี้|ค้ำ|คนค้ำ|ผู้ค้ำ)(?:ล่ะ|ละ|ครับ|คะ|ไหม|มั้ย)?$/i.test(q)) return 'ผมมีหนี้และค้ำคนอื่นอยู่ ลาออกได้ไหม';
