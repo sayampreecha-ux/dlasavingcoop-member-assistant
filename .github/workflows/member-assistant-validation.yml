@@ -304,6 +304,14 @@ jobs:
           node scripts/browser-private-deposit-balance-smoke.mjs || failures=$((failures+1))
           node scripts/browser-member-tracking-smoke.mjs || failures=$((failures+1))
           exit "$((failures > 0))"
+      - name: Browser Pilot against the published source monitor
+        if: success() || failure()
+        run: |
+          git fetch --no-tags --depth=1 origin refs/heads/official-source-monitor
+          monitor_sha=$(git rev-parse FETCH_HEAD)
+          git show "$monitor_sha:data/official-source-monitor.json" > /tmp/official-source-monitor.json
+          echo "PUBLISHED_MONITOR_COMMIT $monitor_sha"
+          MEMBER_MONITOR_FIXTURE=/tmp/official-source-monitor.json MEMBER_LIVE_CLOCK=1 node scripts/browser-pilot-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
