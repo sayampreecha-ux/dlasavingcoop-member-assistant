@@ -6,7 +6,6 @@ const HOME='https://www.dlasavingcoop.com/';
 const NOTICES='https://www.dlasavingcoop.com/list.php?Category=notice';
 const LOAN_APPROVALS='https://www.dlasavingcoop.com/list.php?Category=loan';
 const OUT=new URL('../data/current-events.json',import.meta.url);
-const fetchMetadata=new Map();
 const OFFICIAL_FACEBOOK='https://www.facebook.com/dlasaving';
 const SHARE_RATE_POST='https://www.facebook.com/share/p/1EvnJMdZzn/?mibextid=wwXIfr';
 const FACEBOOK_PAGE_REF=process.env.FACEBOOK_PAGE_REF||'dlasaving';
@@ -67,6 +66,7 @@ const TH_MONTHS={
   'กรกฎาคม':7,'กรกฏาคม':7,'สิงหาคม':8,'กันยายน':9,'ตุลาคม':10,'พฤศจิกายน':11,'ธันวาคม':12,
   'ก.ค.':7,'ส.ค.':8,'ก.ย.':9,'ต.ค.':10,'พ.ย.':11,'ธ.ค.':12
 };
+const fetchMetadata=new Map();
 
 function decode(s=''){
   return s
