@@ -19,13 +19,15 @@ try{
  baseline.trackingNotices=[];
  baseline.approvalIndex=[];
  fs.writeFileSync(dataPath,JSON.stringify(baseline,null,2)+'\n');
- const run=spawnSync(process.execPath,['scripts/update-current-events.mjs'],{cwd:sandbox,encoding:'utf8',timeout:300000,env:{...process.env,NEWS_PIPELINE_DIAGNOSTICS:'1',NEWS_DIAGNOSTIC_IDS:'official-4944,official-4941'}});
+ const run=spawnSync(process.execPath,['scripts/update-current-events.mjs'],{cwd:sandbox,encoding:'utf8',timeout:300000,env:{...process.env,NEWS_PIPELINE_DIAGNOSTICS:'1',NEWS_DIAGNOSTIC_IDS:'official-4944,official-4941,official-4946'}});
  report.stdout=run.stdout?.slice(-12000);report.stderr=run.stderr?.slice(-3000);
  const diagnostic=(run.stdout||'').split('\n').find(line=>line.startsWith('NEWS_PIPELINE_DIAGNOSTICS '));
  if(diagnostic){try{report.pipeline=JSON.parse(diagnostic.slice('NEWS_PIPELINE_DIAGNOSTICS '.length));}catch{report.pipelineRaw=diagnostic.slice(0,3000);}}
 
  const stages=(run.stdout||'').split('\n').find(line=>line.startsWith('NEWS_PIPELINE_STAGES '));
  if(stages)report.stages=JSON.parse(stages.slice('NEWS_PIPELINE_STAGES '.length));
+ const approvalDiscovery=(run.stdout||'').split('\n').find(line=>line.startsWith('APPROVAL_CANDIDATE_DIAGNOSTICS '));
+ if(approvalDiscovery)report.approvalDiscovery=JSON.parse(approvalDiscovery.slice('APPROVAL_CANDIDATE_DIAGNOSTICS '.length));
  assert.equal(run.status,0,'official ingestion process failed');
  const fresh=JSON.parse(fs.readFileSync(dataPath,'utf8'));
  assert.ok(fresh.sourceHealth?.notices==='ok','official notices source unavailable');
@@ -47,8 +49,11 @@ try{
    report.items.push({id,date,source:candidate.url,visibility:'discovered-but-outside-five-newest'});
   }
  }
+ assert.ok(report.approvalDiscovery?.targetIndex>=0&&report.approvalDiscovery.targetIndex<120,'official loan approval 4946 must be discovered within the bounded cold-start batch');
+ assert.equal(report.approvalDiscovery.target?.source,'official-loan','approval candidate must originate from the official loan index');
  const approval=fresh.approvalIndex?.find(x=>x.id==='official-4946');
  assert.ok(approval,'official loan approval 4946 not ingested into approvalIndex');
+ assert.equal(approval.source,'official-loan');
  assert.equal(approval.category,'ordinary-loan');
  assert.equal(approval.sourceState,'DIRECT_VERIFIED');
  assert.equal(approval.cutOffDate,'2026-10-15','approval cut-off');
