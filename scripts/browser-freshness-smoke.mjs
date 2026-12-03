@@ -11,7 +11,7 @@ if(!url){server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+n
 const browser=await chromium.launch({headless:true,...(process.env.MEMBER_CHROMIUM_PATH?{executablePath:process.env.MEMBER_CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 let pass=0;
 try{
- for(const width of [390,1365]){
+ for(const width of [390,430,1365,1920]){
   const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
   // Optional reviewed-state fixture isolates exact-rule regression from live detection.
   // Assertions and all source patterns are unchanged; live-state UI has its own gate.

@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {directFacebookPost,facebookTopicKey,normalizeGraphPosts,chooseLatestFacebookByTopic} from './facebook-direct-source.mjs';
 
 const HOME='https://www.dlasavingcoop.com/';
@@ -189,6 +190,13 @@ async function fetchText(url){
   return await r.text();
 }
 
+async function fetchVerifiedOfficialPage(url){
+  const r=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{'user-agent':'DLASavingCoop-Member-Assistant/1.0 (+official monitoring)'}});
+  if(!r.ok)throw new Error(`HTTP ${r.status} ${url}`);
+  const bytes=Buffer.from(await r.arrayBuffer());
+  return {body:bytes.toString('utf8'),httpStatus:r.status,contentType:r.headers.get('content-type')||'',retrievedAt:new Date().toISOString(),sha256:createHash('sha256').update(bytes).digest('hex')};
+}
+
 async function fetchFacebookGraphPosts(){
   if(!FACEBOOK_PAGE_ACCESS_TOKEN) return {status:'disabled',posts:[]};
   try{
@@ -279,7 +287,9 @@ function unique(items){
     // The homepage often omits publication timestamps; retain the dated official-list record.
     const dated=x.publishedAt && Number.isFinite(Date.parse(x.publishedAt));
     const previousDated=previous?.publishedAt && Number.isFinite(Date.parse(previous.publishedAt));
-    if(!previous || (dated && !previousDated) || (Boolean(dated)===Boolean(previousDated) && x.score>previous.score)) map.set(key,x);
+    const sourcePriority=x.source==='official-loan'?2:x.source==='official-notice'?1:0;
+    const previousSourcePriority=previous?.source==='official-loan'?2:previous?.source==='official-notice'?1:0;
+    if(!previous || sourcePriority>previousSourcePriority || (sourcePriority===previousSourcePriority && ((dated && !previousDated) || (Boolean(dated)===Boolean(previousDated) && x.score>previous.score)))) map.set(key,x);
   }
   return [...map.values()];
 }
@@ -345,9 +355,9 @@ function matchThaiDate(text,pattern){
 async function approvalRecord(item){
   const category=approvalCategory(item.title);
   if(!category||!directOfficialDetail(item.url))return null;
-  let body;
-  try{body=await fetchText(item.url)}catch{return null}
-  const plain=decode(body);
+  let fetched;
+  try{fetched=await fetchVerifiedOfficialPage(item.url)}catch{return null}
+  const body=fetched.body,plain=decode(body);
   const cutOffDate=matchThaiDate(item.title+' '+plain,/ตัดรอบเอกสารวันที่\s*(\d{1,2})\s*(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม|ม.ค.|ก.พ.|มี.ค.|เม.ย.|พ.ค.|มิ.ย.|ก.ค.|ส.ค.|ก.ย.|ต.ค.|พ.ย.|ธ.ค.)\s*(\d{2,4})/);
   const transferDate=matchThaiDate(plain,/รอบโอนเงิน(?:ใน)?\s*วัน(?:จันทร์|อังคาร|พุธ|พฤหัสบดี|ศุกร์|เสาร์|อาทิตย์)?ที่?\s*(\d{1,2})\s*(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*(\d{2,4})/);
   const firstInstallment=plain.match(/เริ่มชำระงวดแรกเดือน\s*(มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*(\d{2,4})/);
@@ -361,11 +371,24 @@ async function approvalRecord(item){
     publishedAt:item.publishedAt||null,
     cutOffDate,transferDate,firstInstallmentMonth,
     documentUrl:documentLinks[0]||null,
-    lastCheckedAt:new Date().toISOString(),
+    sourceHttpStatus:fetched.httpStatus,
+    sourceContentType:fetched.contentType,
+    sourceContentSha256:fetched.sha256,
+    retrievedAt:fetched.retrievedAt,
+    lastCheckedAt:fetched.retrievedAt,
     summary:'ตรวจประกาศผลอนุมัติจากเว็บไซต์สหกรณ์ ไม่ยืนยันผลรายบุคคล'
   });
 }
-const approvalCandidates=allCandidates.filter(x=>approvalCategory(x.title)&&directOfficialDetail(x.url));
+const approvalCandidates=allCandidates.filter(x=>approvalCategory(x.title)&&directOfficialDetail(x.url))
+  .sort((a,b)=>{
+    const priority=x=>x.source==='official-loan'?0:x.source==='official-notice'?1:2;
+    return priority(a)-priority(b)||Date.parse(b.publishedAt||0)-Date.parse(a.publishedAt||0);
+  });
+if(process.env.NEWS_PIPELINE_DIAGNOSTICS==='1'){
+  const targetIndex=approvalCandidates.findIndex(x=>x.id==='official-4946');
+  const target=targetIndex>=0?approvalCandidates[targetIndex]:null;
+  console.log('APPROVAL_CANDIDATE_DIAGNOSTICS '+JSON.stringify({count:approvalCandidates.length,targetIndex,target:target?{id:target.id,source:target.source,title:target.title,url:target.url}:null}));
+}
 async function fetchDetails(items, load){
   const results=[];
   const batchSize=8;

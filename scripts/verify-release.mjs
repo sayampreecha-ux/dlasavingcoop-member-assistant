@@ -1,7 +1,28 @@
 import fs from 'node:fs';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {runHistoricalSuite,historicalSuites} from '../tests/helpers/run-historical-suite.mjs';
 const root=new URL('../',import.meta.url),tests=fs.readdirSync(new URL('../tests/',import.meta.url)).filter(x=>/\.(?:mjs|cjs)$/.test(x)).sort();
+const cwd=fileURLToPath(root);
+const monitorFetch=spawnSync('git',['fetch','--no-tags','--depth=1','origin','refs/heads/official-source-monitor'],{cwd,encoding:'utf8'});
+if(monitorFetch.error||monitorFetch.status!==0)throw new Error('Cannot refresh published official-source-monitor snapshot: '+(monitorFetch.error?.message||monitorFetch.stderr));
+const monitorCommit=spawnSync('git',['rev-parse','FETCH_HEAD'],{cwd,encoding:'utf8'});
+const monitorBlob=spawnSync('git',['rev-parse','FETCH_HEAD:data/official-source-monitor.json'],{cwd,encoding:'utf8'});
+const monitorContent=spawnSync('git',['show','FETCH_HEAD:data/official-source-monitor.json'],{cwd,encoding:'utf8',maxBuffer:16*1024*1024});
+if(monitorCommit.status!==0||monitorBlob.status!==0||monitorContent.status!==0)throw new Error('Cannot read exact published monitor snapshot');
+const publishedMonitor=JSON.parse(monitorContent.stdout);
+const monitorAge=Date.now()-Date.parse(publishedMonitor.lastSyncAt||'');
+if(!Array.isArray(publishedMonitor.monitors)||!publishedMonitor.monitors.length||!Number.isFinite(monitorAge)||monitorAge<0||monitorAge>72*3600000||publishedMonitor.monitors.some(m=>!m.lastSuccessfulCheck||m.lastError))throw new Error('Published official-source-monitor is stale or incomplete');
+fs.mkdirSync(path.join(cwd,'review-evidence'),{recursive:true});
+const publishedMonitorPath=path.join(cwd,'review-evidence','published-official-source-monitor.json');
+fs.writeFileSync(publishedMonitorPath,monitorContent.stdout);
+console.log('PUBLISHED_MONITOR_SNAPSHOT',JSON.stringify({commit:monitorCommit.stdout.trim(),blob:monitorBlob.stdout.trim(),lastSyncAt:publishedMonitor.lastSyncAt,monitorCount:publishedMonitor.monitors.length}));
 const results=[];
+const semanticReviewTime=new Date().toISOString();
+const candidate=spawnSync(process.execPath,['scripts/generate-semantic-review-candidate.mjs'],{cwd,stdio:'inherit',env:{...process.env,SEMANTIC_MONITOR_PATH:publishedMonitorPath,SEMANTIC_REVIEW_TIME:semanticReviewTime}});
+results.push({script:'scripts/generate-semantic-review-candidate.mjs',fixture:true,status:candidate.status,signal:candidate.signal,error:candidate.error?.message,passed:!candidate.error&&candidate.status===0});
+console.log('RELEASE_SUITE_RESULT',JSON.stringify(results.at(-1)));
 for(const [script,args]of [['scripts/sync-rule-authority.mjs',['--check']],['scripts/sync-official-runtime.mjs',['--check']],['scripts/sync-service-evidence.mjs',['--check']],...tests.map(x=>['tests/'+x,[]])]){
  const result=runHistoricalSuite(script,args,{cwd:root,stdio:'inherit'});
  const passed=!result.error&&result.status===0;

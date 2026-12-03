@@ -23,7 +23,7 @@ if(server)await new Promise(done=>server.listen(0,'127.0.0.1',done));
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const report={sourceHead:process.env.GITHUB_SHA||null,scope:prodUrl?'Production real page and deployed JSON':'local branch + live official feed, not Production',results:[]};
 try{
- for(const width of [390,1365]){
+ for(const width of [390,430,1365,1920]){
   const page=await browser.newPage({viewport:{width,height:900}}),errors=[];
   page.on('pageerror',error=>errors.push(String(error)));
   try{

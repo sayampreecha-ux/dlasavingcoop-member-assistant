@@ -12,7 +12,7 @@ const localUrl='http://127.0.0.1:'+server.address().port;
 let browser;const rows=[],fullRows=[],selectedRows=[],crossRows=[];
 try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
- for(const width of [390,1365]){
+ for(const width of [390,430,1365,1920]){
   const page=await browser.newPage({viewport:{width,height:900}});
   await setLocalReviewedClock(page,localUrl);await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
   const scripted=[
@@ -107,13 +107,13 @@ try{
   }
   await crossPage.close();
  }
-}finally{fs.mkdirSync(path.join(root,'continuity-110-evidence'),{recursive:true});fs.writeFileSync(path.join(root,'continuity-110-evidence','partial.json'),JSON.stringify({completed:fullRows.length,expected:220,rows:fullRows,selectedNoticeRows:selectedRows,crossTopicRows:crossRows},null,2));if(browser)await browser.close();await new Promise(r=>server.close(r));}
+}finally{fs.mkdirSync(path.join(root,'continuity-110-evidence'),{recursive:true});fs.writeFileSync(path.join(root,'continuity-110-evidence','partial.json'),JSON.stringify({completed:fullRows.length,expected:440,rows:fullRows,selectedNoticeRows:selectedRows,crossTopicRows:crossRows},null,2));if(browser)await browser.close();await new Promise(r=>server.close(r));}
 console.log(JSON.stringify({kind:'real-ui-multi-turn',rows}));
-assert.equal(rows.length,34);
+assert.equal(rows.length,68);
 
-assert.equal(fullRows.length,220);
-assert.equal(selectedRows.length,18);
-assert.equal(crossRows.length,10);
+assert.equal(fullRows.length,440);
+assert.equal(selectedRows.length,36);
+assert.equal(crossRows.length,20);
 fs.mkdirSync(path.join(root,'continuity-110-evidence'),{recursive:true});
 fs.writeFileSync(path.join(root,'continuity-110-evidence','results.json'),JSON.stringify({rows:fullRows,selectedNoticeRows:selectedRows,crossTopicRows:crossRows},null,2));
-console.log('FULL110 REAL UI: 220/220 (mobile390 + desktop1365); static full-answer parity, live-notice safety, links and overflow PASS');
+console.log('FULL110 REAL UI: 440/440 (mobile390+430 + desktop1365+1920); static full-answer parity, live-notice safety, links and overflow PASS');

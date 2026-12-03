@@ -8,7 +8,7 @@ if(!url){server=http.createServer((req,res)=>{const pathname=decodeURIComponent(
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),results=[];
 const exact='กู้พัฒนาคุณภาพแล้วส่งมา1งวดสามารถกู้ฉุกเฉินได้เลยไหม';
 async function record(p,width,id,fn){const row={width,id,status:'PASS'};try{await fn(row);}catch(e){row.status='FAIL';row.error=e.message;}await p.screenshot({path:path.join(evidence,width+'-'+id+'.png'),fullPage:true});results.push(row);console.log('LOAN_SCENARIO_UI',JSON.stringify(row));}
-try{for(const width of [390,1365]){
+try{for(const width of [390,430,1365,1920]){
  const p=await browser.newPage({viewport:{width,height:900}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));await setLocalReviewedClock(p,url);await p.goto(url,{waitUntil:'networkidle'});
  const ask=async q=>{await p.locator('#homeBtn').click();await p.locator('#q').fill(q);await p.locator('#q').press('Enter');return p.locator('#out .body').innerText();};
  for(const n of [0,1,2,3,4])await record(p,width,'quality-'+n,async row=>{row.question=n===1?exact:'กู้พัฒนาคุณภาพส่งแล้ว'+n+'งวดกู้ฉุกเฉินได้ไหม';row.answer=await ask(row.question);assert.match(row.answer,n<3?/ยังไม่ผ่าน/:/ผ่านเฉพาะ/);assert.match(row.answer,/5\s*\(4\)/);if(n<3)assert.match(row.answer,new RegExp('อีก '+(3-n)+' งวด'));assert.doesNotMatch(row.answer,/ต้องการถามคุณสมบัติ/);row.links=await p.locator('#out a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));assert.ok(row.links.some(x=>x?.includes('1XZYfuXWgzqWp6K_Ld0aosuO58pxKXU5p')));assert.ok(await p.locator('#out > .actions a').count()<=3);});

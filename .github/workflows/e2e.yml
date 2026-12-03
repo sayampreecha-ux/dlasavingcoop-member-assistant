@@ -11,7 +11,7 @@ permissions:
 jobs:
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,7 +32,19 @@ jobs:
       - name: Funeral facets real UI semantic QA (60 per viewport)
         run: node scripts/browser-funeral-facets-20261024.mjs
       - name: Run every release regression suite
+        env:
+          RELEASE_REPORT_PATH: release-report.json
         run: node scripts/verify-release.mjs
+      - name: Upload release, published monitor and pending semantic 110 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task1-release-and-semantic-evidence
+          path: |
+            release-report.json
+            review-evidence/semantic-110-candidate.json
+            review-evidence/published-official-source-monitor.json
+          if-no-files-found: warn
       - name: Three loan products mobile and desktop
         run: node scripts/browser-loan-product-scope.mjs
       - name: Real UI multi-turn acceptance mobile and desktop
@@ -53,15 +65,9 @@ jobs:
           if-no-files-found: error
       - name: Loan scenario acceptance on mobile and desktop
         run: node scripts/browser-loan-scenarios-smoke.mjs
-      - name: Independent leisure browser diagnostic - mobile 390px
-        env:
-          LEISURE_VIEWPORT_WIDTH: '390'
-          LEISURE_SCREENSHOT_DIR: browser-diagnostics
-        run: node scripts/browser-leisure-loan-smoke.mjs
-      - name: Independent leisure browser diagnostic - desktop 1365px
+      - name: Independent leisure browser diagnostics - all four viewports
         if: success() || failure()
         env:
-          LEISURE_VIEWPORT_WIDTH: '1365'
           LEISURE_SCREENSHOT_DIR: browser-diagnostics
         run: node scripts/browser-leisure-loan-smoke.mjs
       - name: Upload independent browser diagnostics

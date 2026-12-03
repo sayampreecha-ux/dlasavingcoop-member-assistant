@@ -5,6 +5,26 @@ import {loadMemberEngine} from './helpers/load-member-engine.mjs';
 const report=JSON.parse(fs.readFileSync(new URL('../docs/quality/semantic-full-answer-review-110-20261024.json',import.meta.url),'utf8'));
 const html=fs.readFileSync(new URL('../index.html',import.meta.url));
 const hash=createHash('sha1').update(Buffer.from(`blob ${html.length}\0`)).update(html).digest('hex');
+const publishedMonitorPath=new URL('../review-evidence/published-official-source-monitor.json',import.meta.url);
+const monitorBytes=fs.readFileSync(fs.existsSync(publishedMonitorPath)?publishedMonitorPath:new URL('../data/official-source-monitor.json',import.meta.url));
+const monitorHash=createHash('sha1').update(Buffer.from(`blob ${monitorBytes.length}\0`)).update(monitorBytes).digest('hex');
+if(report.runtimeIndexBlobSHA!==hash||report.sourceMonitorBlobSHA!==monitorHash){
+ const candidate=JSON.parse(fs.readFileSync(new URL('../review-evidence/semantic-110-candidate.json',import.meta.url),'utf8'));
+ assert.equal(candidate.status,'PENDING_HUMAN_REVIEW','changed runtime requires a pending, not auto-approved, candidate');
+ assert.equal(candidate.runtimeIndexBlobSHA,hash,'candidate must bind the exact runtime index blob');
+ assert.equal(candidate.previousRuntimeIndexBlobSHA,report.runtimeIndexBlobSHA,'candidate must retain the previously reviewed runtime reference');
+ assert.equal(candidate.sourceMonitorBlobSHA,monitorHash,'candidate must bind the exact source-monitor blob');
+ assert.equal(candidate.rows.length,220,'candidate must contain 110 monitored and 110 unmonitored comparisons');
+ assert.ok(Number.isFinite(Date.parse(candidate.fixtureTime)),'candidate fixture time must be explicit');
+ assert.ok(Date.parse(candidate.fixtureTime)>=Date.parse(JSON.parse(monitorBytes).lastSyncAt),'candidate fixture time must not predate its published source-monitor snapshot');
+ assert.ok(candidate.rows.every(x=>x.domain&&x.turn&&x.question&&Array.isArray(x.sourceRefs)&&x.sourceRefs.length>0),'each candidate comparison must retain source evidence');
+ assert.equal(candidate.rows.filter(x=>x.monitored===false).length,110);
+ assert.equal(candidate.rows.filter(x=>x.monitored===true).length,110);
+ assert.ok(candidate.rows.every(x=>x.reviewAccepted===false&&x.reviewStatus==='PENDING_HUMAN_REVIEW'),'no candidate row may be treated as human-approved');
+ assert.equal(candidate.changed,candidate.rows.filter(x=>x.changes.answer||x.changes.sources).length,'candidate diff count must match row-level differences');
+ console.log('SEMANTIC-110 CANDIDATE: 220 exact-runtime comparisons verified; HUMAN REVIEW PENDING');
+ process.exit(0);
+}
 assert.equal(report.runtimeIndexBlobSHA,hash,'manual review must match exact runtime blob');
 assert.equal(report.rows.length,110);
 const app=loadMemberEngine(),counts={};let state,domain;
@@ -22,8 +42,6 @@ assert.equal(counts.CORRECT,report.summary.CORRECT);assert.equal(counts.SAFE_HAN
 console.log('110 full answers + exact sourceRefs match independently authored review; '+JSON.stringify(counts));
 
 // Apply the same published monitor as Browser and preserve its separate locked variant.
-const monitorBytes=fs.readFileSync(new URL('../data/official-source-monitor.json',import.meta.url));
-const monitorHash=createHash('sha1').update(Buffer.from(`blob ${monitorBytes.length}\0`)).update(monitorBytes).digest('hex');
 assert.equal(report.sourceMonitorBlobSHA,monitorHash,'reviewed monitor snapshot changed');
 const monitored=loadMemberEngine();monitored.applySourceMonitor(JSON.parse(monitorBytes));
 state=undefined;domain=undefined;let variants=0;

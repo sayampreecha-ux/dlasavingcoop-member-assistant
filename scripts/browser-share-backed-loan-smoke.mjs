@@ -25,7 +25,7 @@ const cases=[
 ];
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),results=[];
 const record=async(page,width,id,fn)=>{const row={width,id,status:'PASS'};try{await fn(row);}catch(e){row.status='FAIL';row.error=e.message;}await page.screenshot({path:path.join(evidence,`${width}-${id}.png`),fullPage:true});results.push(row);console.log('SHARE_LOAN_UI',JSON.stringify(row));};
-try{for(const width of [390,1365]){
+try{for(const width of [390,430,1365,1920]){
  const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'networkidle'});
  const ask=async q=>{await page.locator('#homeBtn').click();await page.locator('#q').fill(q);await page.locator('#q').press('Enter');return page.locator('#out .body').innerText();};
  await record(page,width,'SC11-menu',async row=>{await ask('เงินกู้มีกี่แบบ');const button=page.locator('#out .follow button').getByText('กู้ไม่เกินทุนเรือนหุ้น',{exact:true});assert.equal(await button.count(),1);await button.click();row.answer=await page.locator('#out .body').innerText();assert.match(row.answer,/90%/);assert.equal(await page.locator('#out .follow button').getByText('กู้ทุนเรือนหุ้นต้องใช้เอกสารอะไร',{exact:true}).count(),1);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'No horizontal overflow');});
