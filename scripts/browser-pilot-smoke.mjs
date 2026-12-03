@@ -11,7 +11,7 @@ try{
   // Optional reviewed-state fixture isolates exact-rule regression from live detection.
   // Assertions and all source patterns are unchanged; live-state UI has its own gate.
   if(process.env.MEMBER_MONITOR_FIXTURE)await page.route('**/official-source-monitor.json',route=>route.fulfill({json:JSON.parse(fs.readFileSync(process.env.MEMBER_MONITOR_FIXTURE,'utf8'))}));
-  if(process.env.MEMBER_MONITOR_FIXTURE)await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'domcontentloaded'});
+  if(process.env.MEMBER_MONITOR_FIXTURE&&!process.env.MEMBER_LIVE_CLOCK)await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!globalThis.COOP_APP);
   // Wait for the asynchronous official-source refresh before capturing expected answers.
   await page.waitForFunction(()=>document.getElementById('q') && !document.getElementById('q').disabled);
@@ -78,7 +78,13 @@ try{
   await fresh('ขอสวัสดิการบุตรต้องใช้เอกสารอะไร');assert.match(await body(),/คลอดบุตร.*ทุนการศึกษา/);
   await choose('คลอดบุตร');assert.match(await body(),/คลอดบุตร/);assert.match(await body(),/ยังต้องตรวจ|ยังตรวจสอบ|กำลังยืนยัน|ยังอยู่ระหว่างตรวจสอบต้นฉบับ/);assert.ok(await page.locator('#out a[href*="No=2700"]').count(),'childbirth must navigate to the current official welfare index');assert.equal(await page.locator('#out a[href*="1Xzby7B_dQqS3Uwn6dfXp07h7OxgW_M9I"]').count(),0,'unverified legacy PDF must not be exposed as current evidence');assert.doesNotMatch(await body(),/1,000 บาท|120 วัน|ไม่เกิน 3 คน/,'unverified legacy childbirth criteria must remain locked');
   await fresh('สวัสดิการคลอดบุตรได้เท่าไร');assert.match(await body(),/คลอดบุตร/);assert.ok(await page.locator('#out a[href*="No=2700"]').count()>=1);assert.doesNotMatch(await body(),/1,000 บาท|120 วัน|ไม่เกิน 3 คน/);
-  await fresh('ขอสวัสดิการบุตรต้องใช้เอกสารอะไร');await choose('ทุนการศึกษาบุตร');assert.match(await body(),/ทุน|การศึกษา/);
+  await fresh('ขอสวัสดิการบุตรต้องใช้เอกสารอะไร');await choose('ทุนการศึกษาบุตร');
+  const scholarshipBody=await body();assert.match(scholarshipBody,/ทุน|การศึกษา/);
+  assert.ok(await page.locator('#out a[href*="No=4887"]').count(),'scholarship answer must retain the official 2569 announcement');
+  if(/รอตรวจสอบ|อยู่ระหว่างตรวจสอบ/.test(scholarshipBody)){
+    assert.ok(await page.locator('#out a[href*="No=775"]').count(),'pending welfare scope must link to the official welfare index');
+    assert.match(scholarshipBody,/ไม่ยืนยันคุณสมบัติ|ยังไม่ยืนยัน/,'pending scholarship must not assert unverified eligibility');
+  }
   await fresh('ขอรายละเอียดเพิ่มเติม');await choose('เป็นเรื่องสวัสดิการ');assert.equal(await page.locator('#out .follow').getByRole('button',{name:'เป็นเรื่องสวัสดิการ',exact:true}).count(),0);assert.ok(await page.locator('#out .follow button').count());
   await fresh('กู้ฉุกเฉินใหม่ได้ไหม');await follow('2 งวด');assert.match(await body(),/ยังไม่ได้/);await ask('แก้เป็น 3 งวดครับ');assert.match(await body(),/ผ่านเงื่อนไข.*หักกลบ/);await ask('เปลี่ยนเป็น 2 งวดครับ');assert.match(await body(),/ยังไม่ได้/);
   await fresh('ผมกู้สามัญได้ไหม');await follow('5 เดือน');assert.match(await body(),/ยังไม่ผ่าน/);await ask('แก้เป็น 12 เดือนครับ');assert.match(await body(),/ต้องการกู้ประมาณเท่าไร/);

@@ -4003,6 +4003,29 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
     }
     if(!check.allowed&&/ค้ำ/.test(q)&&!loanProduct(q))return res('guarantor_center','เป็นผู้ค้ำประกันของเงินกู้ประเภทใดครับ? ต้องแยกประเภทก่อนตรวจคุณสมบัติผู้ค้ำประกันและผลของการเกษียณ ขณะนี้หลักฐานยังไม่ผ่านการยืนยัน จึงล็อกคำตอบเชิงสิทธิไว้ก่อน ไม่ใช้หลักเกณฑ์เงินกู้คนละประเภทแทนกัน',{decision:'EVIDENCE_LOCK',requiredFact:'loanProduct',followups:['กู้สามัญ','กู้ฉุกเฉิน','กู้เคหะ','กู้พัฒนาคุณภาพชีวิต'],actions:[['ตรวจประเภทสัญญาของตนเอง',S.memberPortal],['ติดต่อเจ้าหน้าที่',S.contact]],sources:[src('ช่องทางติดต่อทางการ',S.contact)]});
     if(!check.allowed){const locked=F.lock(check,sourceRegistry),product=loanProduct(q);
+      // Keep a scholarship-specific answer when a broader welfare amendment is pending.
+      // Do not bypass the evidence gate or repeat unverified eligibility/amounts.
+      const scholarshipScopePending=(check.documents||[]).some(d=>d.id==='doc-c95397058d0a257d5975'&&d.status==='PENDING'&&d.pendingReason==='PRIMARY_LINK_REPLACEMENT_UNVERIFIED');
+      if(scholarshipScopePending&&/ทุน.*(?:ลูก|บุตร)|ทุนการศึกษา|ทุนเรียน/.test(q)&&!/กู้|เงินกู้/.test(q)){
+        return res('scholarship_evidence_pending',
+          'พบประกาศทุนส่งเสริมการศึกษาบุตรสมาชิก ประจำปี 2569 จากสหกรณ์ แต่ประกาศหลักเกณฑ์การให้สวัสดิการสมาชิก ฉบับที่ 2 ยังอยู่ระหว่างตรวจสอบเอกสารและความเชื่อมโยงกับหลักเกณฑ์ทุน จึงยังไม่ยืนยันคุณสมบัติ จำนวนเงิน จำนวนทุน กำหนดรับสมัคร หรือรายการเอกสารที่ต้องใช้ครับ',
+          {
+            decision:'EVIDENCE_LOCK',status:'รอตรวจสอบหลักเกณฑ์ทุนการศึกษา',
+            evidenceState:check.reason||'PENDING_OFFICIAL_DOCUMENT_SCOPE_REVIEW',
+            details:['ตรวจประกาศทุนการศึกษาบุตรประจำปี 2569 ได้จากหน้าประกาศทางการ','ระบบจะไม่ยืนยันสิทธิ วงเงิน หรือเงื่อนไขจนกว่าจะตรวจเอกสารหลักเกณฑ์ที่เกี่ยวข้องครบถ้วน'],
+            actions:[
+              ['ประกาศทุนส่งเสริมการศึกษาบุตรสมาชิก ประจำปี 2569','https://www.dlasavingcoop.com/show.php?No=4887'],
+              ['หน้าหลักเกณฑ์สวัสดิการทางการ (ฉบับที่ 2 อยู่ระหว่างตรวจสอบ)','https://www.dlasavingcoop.com/show.php?No=775'],
+              ['ติดต่อเจ้าหน้าที่สวัสดิการ','tel:0815157253']
+            ],
+            sources:[
+              src('ประกาศทุนส่งเสริมการศึกษาบุตรสมาชิก ประจำปี 2569','https://www.dlasavingcoop.com/show.php?No=4887'),
+              src('หน้าหลักเกณฑ์สวัสดิการทางการ — ฉบับที่ 2 อยู่ระหว่างตรวจสอบ','https://www.dlasavingcoop.com/show.php?No=775')
+            ],
+            followups:['คุณสมบัติทุนการศึกษาบุตร 2569','เอกสารทุนการศึกษาบุตร 2569','กำหนดรับสมัครทุนการศึกษาบุตร 2569']
+          }
+        );
+      }
       if(/^(?:ปันผลปี (?:69|2569)|เงินปันผลและเงินเฉลี่ยคืน)$/.test(q)){
         const sources=[
           src('ประกาศแนวทางจ่ายเงินปันผลและเงินเฉลี่ยคืน ปีบัญชี 2569','https://www.dlasavingcoop.com/show.php?No=4918'),
