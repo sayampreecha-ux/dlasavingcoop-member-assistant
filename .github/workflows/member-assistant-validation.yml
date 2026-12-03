@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ["index.html", "data/**", "tests/**", "scripts/**", ".github/workflows/member-assistant-validation.yml"]
   push:
-    branches: [fix/share-menu-member-portal]
+    branches: [fix/share-menu-member-portal, fix/welfare-menu-navigation-before-evidence-lock]
   workflow_dispatch:
 permissions:
   contents: read
