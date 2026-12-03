@@ -1501,7 +1501,7 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
   }
   function welfareResponse(kind,facts={}){
     const flow=WELFARE_FLOWS[kind],rule=RULE_MASTER.rules[flow.rule];
-    if(kind==='childbirth'&&rule?.status!=='VERIFIED')return res(flow.intent,'สวัสดิการเพื่อการคลอดบุตร: พบหน้ารายการสวัสดิการทางการของสหกรณ์ แต่ยังตรวจสอบเนื้อหาเอกสารหลักเกณฑ์และฉบับที่มีผลไม่ได้ จึงยังยืนยันคุณสมบัติ จำนวนเงิน หรือกำหนดยื่นไม่ได้ครับ โปรดเปิดหน้ารายการทางการและสอบถามฝ่ายสวัสดิการ',{answerClass:ANSWER_CLASS.RULE,decision:'EVIDENCE_LOCK',status:'รอตรวจสอบต้นฉบับทางการ',actions:[['เปิดหน้ารายการสวัสดิการคลอดบุตร',S.welfareForms],['ติดต่อฝ่ายสวัสดิการ',S.contact]],sources:[src('หน้ารายการสวัสดิการคลอดบุตรทางการ',S.welfareForms)]});
+    if(kind==='childbirth')return res(flow.intent,'สวัสดิการเพื่อการคลอดบุตร: พบหน้ารายการสวัสดิการทางการของสหกรณ์ แต่ยังตรวจสอบเนื้อหาเอกสารหลักเกณฑ์และฉบับที่มีผลไม่ได้ จึงยังยืนยันคุณสมบัติ จำนวนเงิน หรือกำหนดยื่นไม่ได้ครับ โปรดเปิดหน้ารายการทางการและสอบถามฝ่ายสวัสดิการ',{answerClass:ANSWER_CLASS.RULE,decision:'EVIDENCE_LOCK',status:'รอตรวจสอบต้นฉบับทางการ',actions:[['เปิดหน้ารายการสวัสดิการคลอดบุตร',S.welfareForms],['ติดต่อฝ่ายสวัสดิการ',S.contact]],sources:[src('หน้ารายการสวัสดิการคลอดบุตรทางการ',S.welfareForms)]});
     const ev=evaluateWelfare(kind,facts);
     if(ev.fail.length){
       return res(flow.intent,'จากข้อมูลที่ให้มา ยังไม่ผ่านอย่างน้อยหนึ่งเงื่อนไขของ '+flow.title+' ครับ',{
