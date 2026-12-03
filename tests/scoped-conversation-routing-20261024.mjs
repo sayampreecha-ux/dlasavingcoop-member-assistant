@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {loadMemberEngine} from './helpers/load-member-engine.mjs';
 const app=loadMemberEngine();
 const cases=[
- {name:'childbirth',start:'สวัสดิการคลอดบุตร',prefix:['ได้รับเท่าไร'],questions:['ใครมีสิทธิ','ยื่นเมื่อไร','ยื่นที่ไหน','ต้องเป็นสมาชิกนานไหม','มีเงื่อนไขอะไร','ใช้เวลาพิจารณาเท่าไร'],intent:'freshness_evidence_lock',topic:'welfare:childbirth',scope:/สวัสดิการคลอดบุตร/},
+ {name:'childbirth',start:'สวัสดิการคลอดบุตร',prefix:['ได้รับเท่าไร'],questions:['ใครมีสิทธิ','ยื่นเมื่อไร','ยื่นที่ไหน','ต้องเป็นสมาชิกนานไหม','มีเงื่อนไขอะไร','ใช้เวลาพิจารณาเท่าไร'],intent:'childbirth_scoped_followup',topic:'welfare:childbirth',scope:/สวัสดิการคลอดบุตร/},
  {name:'scholarship',start:'ทุนการศึกษาบุตรสมาชิก',questions:['ใครมีสิทธิ','ส่งที่ไหน','มีเงื่อนไขผลการเรียนไหม'],intent:'scholarship_scoped_followup',topic:'scholarship',scope:/ทุน.*(?:การศึกษา|บุตร)|ทุนส่งเสริมการศึกษา/},
  {name:'membership',start:'สมัครสมาชิกสหกรณ์',questions:['สมัครได้ที่ไหน','มีค่าธรรมเนียมหรือไม่'],intent:'membership_scoped_followup',topic:'membership-apply',scope:/สมัครสมาชิกสหกรณ์/},
  {name:'public-notice',start:'ประกาศอนุมัติเงินกู้ล่าสุด',questions:['เป็นรอบไหน','วันโอนเมื่อไร','งวดแรกเมื่อไร','ดูเอกสารได้ที่ไหน','มีรายชื่อหรือไม่','ตรวจสถานะตัวเองได้ไหม','ถ้ายังไม่พบต้องทำอย่างไร','ต้องติดต่อใคร','มีประกาศใหม่หรือยัง'],intent:'approval_public_scoped_followup',topic:'approval-public',scope:/ประกาศอนุมัติเงินกู้สาธารณะ/},
@@ -45,7 +45,7 @@ for(const q of ['ใครมีสิทธิ','ยื่นเมื่อไ
  const start=app.conversationTurn('สวัสดิการคลอดบุตร');
  const t=app.conversationTurn(q,start.state,{continuation:true});
  assert.equal(t.result.decision,'EVIDENCE_LOCK');
- assert.match(t.result.answer,/คลอดบุตร.*กำลังยืนยัน/);
+ assert.match(t.result.answer,/คลอดบุตร.*ตรวจสอบต้นฉบับ/);
  assert.ok(t.result.actions.some(a=>a[1].includes('No=2700')));
  assert.doesNotMatch(t.result.answer,/1,000 บาท|120 วัน|ไม่เกิน 3 คน/);
 }
