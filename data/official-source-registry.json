@@ -4753,34 +4753,21 @@
     {
       "id": "welfareChildbirth@2023-08-11",
       "ruleId": "welfareChildbirth",
-      "documentId": "doc-5476d4b6e6379de0d9de",
+      "documentId": "doc-a026f3761886f3c5706d",
       "domain": "welfare",
-      "status": "CURRENT",
-      "effectiveFrom": "2023-08-11",
+      "status": "PENDING_VERIFICATION",
+      "effectiveFrom": null,
       "effectiveTo": null,
       "values": {
-        "status": "VERIFIED",
-        "effectiveFrom": "2023-08-11",
-        "source": "https://drive.google.com/file/d/1Xzby7B_dQqS3Uwn6dfXp07h7OxgW_M9I/view?usp=drivesdk",
-        "memberTypes": [
-          "member",
-          "associate_member"
-        ],
-        "legalChildOnly": true,
-        "adoptedChildExcluded": true,
-        "amountBahtPerChild": 1000,
-        "maxChildren": 3,
-        "ifBothParentsMembersOnlyOneClaim": true,
-        "claimDeadlineDays": 120,
-        "deadlineFrom": "birth_notification_date",
-        "version": "VERSION_NOT_RECORDED",
-        "evidenceState": "EXISTING_VERIFIED_RULE",
-        "announcementDate": null
+        "status": "UNVERIFIED",
+        "source": "https://dlasavingcoop.com/show.php?No=2700",
+        "version": "PENDING_VERIFICATION",
+        "evidenceState": "PENDING_SOURCE_VERIFICATION"
       },
       "review": {
-        "primaryVerified": true,
-        "verifiedAt": "2026-10-05",
-        "basis": "Preserved existing verified extraction"
+        "primaryVerified": false,
+        "reviewedAt": null,
+        "basis": "Current official index links to an attachment whose bytes/text and effective version have not been independently verified."
       }
     },
     {
