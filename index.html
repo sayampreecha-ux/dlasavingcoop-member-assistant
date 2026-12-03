@@ -392,7 +392,7 @@ body{margin:0;background:linear-gradient(180deg,#fffdf7 0,#f6f8f3 48%,#eef5ef 10
     const pending=result.documents?.[0],title=pending?.title||'แหล่งทางการ';
     const primaryBytesVerified=Boolean(pending?.contentHash&&pending?.lastContentCheck&&!pending?.contentError);
     const url=primaryBytesVerified?(pending?.originalUrl||pending?.officialIndexUrl||result.sources?.[0]?.url||registry.monitors[0].url):(pending?.officialIndexUrl||pending?.originalUrl||result.sources?.[0]?.url||registry.monitors[0].url);
-    const message=result.reason==='PENDING_DOCUMENT'?'พบเอกสารทางการที่อาจเปลี่ยนเงื่อนไขเรื่องนี้ กำลังยืนยันผลกระทบครับ จึงยังใช้ตัวเลขหรือเงื่อนไขเดิมฟันธงไม่ได้':'ยังยืนยันกฎที่มีผลในช่วงเวลาที่ถามไม่ได้ครับ กรุณาตรวจหลักเกณฑ์ทางการหรือให้เจ้าหน้าที่ตรวจฉบับที่ใช้กับกรณีนี้';
+    const message=result.reason==='PENDING_DOCUMENT'?'พบเอกสารทางการเรื่อง '+title+' ที่อาจเปลี่ยนเงื่อนไขเรื่องนี้ กำลังยืนยันผลกระทบครับ จึงยังใช้ตัวเลขหรือเงื่อนไขเดิมฟันธงไม่ได้':'ยังยืนยันกฎที่มีผลในช่วงเวลาที่ถามไม่ได้ครับ กรุณาตรวจหลักเกณฑ์ทางการหรือให้เจ้าหน้าที่ตรวจฉบับที่ใช้กับกรณีนี้';
     return {intent:'freshness_evidence_lock',answer:message+' โปรดตรวจวันที่มีผลและข้อที่เกี่ยวข้องจากเอกสารต้นฉบับ หรือให้เจ้าหน้าที่ตรวจหลักเกณฑ์สำหรับคำถามนี้ โดยไม่ส่งรหัสผ่าน OTP หรือ PIN',status:'ต้องยืนยันหลักฐาน',decision:'EVIDENCE_LOCK',evidenceState:result.reason,answerClass:'CURRENT_RULE',details:[title,'ตรวจวันที่มีผลและข้อที่แก้ไขก่อนประเมินสิทธิสมาชิก'],actions:[['ตรวจเอกสารต้นฉบับ',url],['ติดต่อเจ้าหน้าที่','https://www.dlasavingcoop.com/show.php?Category=contact'],...(pending?.officialIndexUrl&&pending.officialIndexUrl!==url?[['หน้าที่เผยแพร่ต้นฉบับ',pending.officialIndexUrl]]:[])],sources:[{title,url}],freshness:result};
   }
   // A monitor snapshot can only add locks/check timestamps; it cannot supply answer values or promote rules.
@@ -3032,6 +3032,7 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
     if(/ฝากพิเศษ|ออมทรัพย์พิเศษ|เงินฝาก.*พิเศษ/.test(q)&&/^deposit/.test(r?.intent||''))return 'depositSpecial';
     if(r?.intent==='welfare_disaster')return 'welfareDisaster';
     const welfareKind=Object.keys(WELFARE_FLOWS).find(k=>WELFARE_FLOWS[k].intent===r?.intent);if(welfareKind)return 'welfare:'+welfareKind;
+    if(/คลอดบุตร|คลอดลูก/.test(q))return 'welfare:childbirth';
     if(r?.intent==='resignation'||/ลาออก|พ้นสมาชิกภาพ/.test(q)) return 'resignation';
     if(/^dividend/.test(r?.intent||'')||/ปันผล|เฉลี่ยคืน/.test(q)) return 'dividend';
     if(loanProduct(q))return loanProduct(q);
@@ -3348,7 +3349,7 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
     const scopedRuleFacet=['ordinaryLoanCurrent','emergencyLoanCurrent','qualityOfLifeCurrent'].includes(state?.topic)&&/^(?:คุณสมบัติอะไรบ้าง|วงเงินสูงสุดเท่าไร|วงเงินเท่าไร|ผ่อนได้กี่งวด|ดอกเบี้ยเท่าไร|ใช้เอกสารอะไร|มีเอกสารอะไรบ้าง|ต้องเป็นสมาชิกกี่เดือน)$/.test(raw);
     const guardQuery=scopedRuleFacet?contextualize(raw,state.topic):prior?.requiredFact==='loanProduct'&&loanProduct(raw)&&choice?raw+' '+state.question:prior?.requiredFact&&!newQuestion||options.continuation||correction?(state.question||contextualize(raw,state?.topic)):contextualize(raw,state?.topic);
     const guard=freshnessStatus(guardQuery);
-    if(!guard.allowed){result=answer(guardQuery);return {result,state:{...state,result,question:guardQuery},query:guardQuery};}
+    if(!guard.allowed){result=answer(guardQuery);const nextTopic=state?.topic||topicOf(guardQuery,result)||topicOf(raw,result)||'';return {result,state:{...state,result,topic:nextTopic,question:guardQuery},query:guardQuery};}
     if(prior?.flowId==='disaster_property_review'&&(choice||(!newQuestion&&!questionDomain(raw)))){
       const facts={...(prior.facts||{})};
       if(prior.requiredFact==='residence'){

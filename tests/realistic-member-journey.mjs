@@ -21,7 +21,7 @@ if(process.argv[1]===new URL(import.meta.url).pathname){
  for(const q of ['เงินกู้มีกี่แบบ','เรื่องเงินกู้','อยากกู้เงินแต่ไม่รู้ต้องเลือกแบบไหน']){const r=app.answer(q);assert.equal(r.requiredFact,'loanProduct');for(const [choice]of completeLoanChoices)assert.ok(r.followups.includes(choice),q+': missing '+choice);pass++;}
  for(const [choice,p]of completeLoanChoices){let t=app.conversationTurn('เงินกู้มีกี่แบบ');t=app.conversationTurn(choice,t.state,{continuation:true});assert.match(t.result.answer,p);pass++;}
  let t=app.conversationTurn('กู้เพื่อการศึกษา');for(const [q,p]of [['ผ่อนได้กี่งวด',/60 งวด/],['ใช้เอกสารอะไร',/สถานศึกษา/],['ดอกเบี้ยเท่าไร',/ต่อปี/]]){t=app.conversationTurn(q,t.state,{continuation:true});assert.match(t.result.answer,p);pass++;}
- t=app.conversationTurn('คลอดบุตรได้สวัสดิการเท่าไร',t.state,{continuation:true});assert.match(t.result.answer,/1,000 บาท/);pass++;
+ t=app.conversationTurn('คลอดบุตรได้สวัสดิการเท่าไร',t.state,{continuation:true});assert.equal(t.result.decision,'EVIDENCE_LOCK');assert.ok(t.result.actions.some(a=>a[1].includes('No=2700')));assert.doesNotMatch(t.result.answer,/1,000 บาท|120 วัน|ไม่เกิน 3 คน/);pass++;
  assert.equal(app.answer('กู้ค่าเล่าเรียน ณ วันที่ 1 กันยายน 2569 วงเงินเท่าไร').decision,'EVIDENCE_LOCK');pass++;
  assert.ok(!app.freshnessStatus('ขอทุนการศึกษาลูก').domains.includes('educationLoan'));pass++;
  console.log('REALISTIC MEMBER JOURNEY:',pass,'PASS / 0 FAIL; failed wording, procedures, seven choices and repeated follow-up verified');

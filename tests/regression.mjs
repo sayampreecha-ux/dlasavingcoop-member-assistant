@@ -69,6 +69,7 @@ const isFreshnessLock=r=>r.intent==='freshness_evidence_lock' && r.decision==='E
 for(const [q,expected] of cases){
   const r=globalThis.COOP_APP.answer(q);
   if(isFreshnessLock(r) && expected.startsWith('loan_')) continue;
+  if(isFreshnessLock(r) && expected==='welfare_childbirth'){if(!(r.actions||[]).some(a=>a[1].includes('No=2700'))||!/คลอดบุตร/.test(r.answer))failures.push({q,expected,actual:r.intent,group:'childbirth-evidence-lock'});continue;}
   const checks={
     intent:r.intent===expected,
     process:!workflow.has(expected)||(r.details||[]).some(x=>/ขั้นตอน|1\)/.test(String(x))),
@@ -155,6 +156,7 @@ for(const [q,expected] of transactionCases){
   const hasProcess=(r.details||[]).some(x=>/ขั้นตอน|1\)/.test(String(x)));
   const hasFinish=(r.details||[]).some(x=>/จบกระบวนการเมื่อ|เสร็จสิ้นเมื่อ|ถือว่ารายการเสร็จ/.test(String(x)));
   const hasContact=(r.actions||[]).some(x=>/^tel:|#staff-directory/.test(x[1]));
+  if(q.includes('คลอดลูก')&&isFreshnessLock(r)){if(!(r.actions||[]).some(a=>a[1].includes('No=2700'))||/1,000 บาท|120 วัน|ไม่เกิน 3 คน/.test(r.answer))failures.push({group:'childbirth-transaction-lock',q,actual:r.intent});continue;}
   if(r.intent!==expected||!hasAuthority||!hasProcess||!hasFinish||!hasContact){
     failures.push({group:'transaction-completion',q,expected,actual:r.intent,hasAuthority,hasProcess,hasFinish,hasContact});
   }
