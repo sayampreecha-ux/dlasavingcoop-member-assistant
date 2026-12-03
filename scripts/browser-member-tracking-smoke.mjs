@@ -5,6 +5,18 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const root=path.resolve(new URL('../',import.meta.url).pathname);
+const currentEvents=JSON.parse(fs.readFileSync(path.join(root,'data/current-events.json'),'utf8'));
+const recentMembershipApproval=(isNewMember)=>currentEvents.approvalIndex
+ .filter(item=>item.category==='membership'&&item.sourceState==='DIRECT_VERIFIED'&&item.directSourceUrl===item.url&&
+   item.documentUrl?.startsWith('https://drive.google.com/file/d/')&&
+   item.title.includes('ผู้ที่ได้รับความเห็นชอบให้เป็นสมาชิกสหกรณ์')&&
+   (isNewMember?item.title.includes('ไม่เคยเป็นสมาชิก'):item.title.includes('เคยเป็นสมาชิก')&&!item.title.includes('ไม่เคยเป็นสมาชิก'))&&
+   Number.isFinite(Date.parse(item.publishedAt))&&Date.now()-Date.parse(item.publishedAt)<=30*86400000&&Date.parse(item.publishedAt)<=Date.now())
+ .sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt))[0];
+const formerMemberApproval=recentMembershipApproval(false);
+const newMemberApproval=recentMembershipApproval(true);
+assert.ok(formerMemberApproval,'live official former-member approval with source and document is required');
+assert.ok(newMemberApproval,'live official new-member approval with source and document is required');
 let server,url=process.env.MEMBER_APP_URL;
 if(!url){server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+(new URL(req.url,'http://localhost').pathname==='/'?'/index.html':new URL(req.url,'http://localhost').pathname));if(!file.startsWith(root+path.sep)){res.writeHead(403);return res.end();}try{res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.json')?'application/json':'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404);res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));url='http://127.0.0.1:'+server.address().port+'/';}
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -24,8 +36,8 @@ try{for(const width of [390,1365]){
  assert.equal(allLinks.length,actual.length+attachments.length,'unexpected non-official announcement or attachment link');
  assert.equal(attachments.length,actual.length,'each verified approval announcement retains its supporting document link');
  assert.ok(attachments.every(a=>a.title.includes('เปิดเอกสารที่แนบกับประกาศ')),'documents labelled correctly');
- assert.ok(actual.some(a=>a.href==='https://www.dlasavingcoop.com/show.php?No=4937'&&a.title.includes('เคยเป็นสมาชิก')));
- assert.ok(actual.some(a=>a.href==='https://www.dlasavingcoop.com/show.php?No=4936'&&a.title.includes('ไม่เคยเป็นสมาชิก')));
+ assert.ok(actual.some(a=>a.href===formerMemberApproval.directSourceUrl&&a.title.includes('เคยเป็นสมาชิก')&&!a.title.includes('ไม่เคยเป็นสมาชิก')),'latest verified former-member approval must be shown');
+ assert.ok(actual.some(a=>a.href===newMemberApproval.directSourceUrl&&a.title.includes('ไม่เคยเป็นสมาชิก')),'latest verified new-member approval must be shown');
  console.log('MEMBER_BROWSER_ACTUAL',JSON.stringify({width,actual}));
  assert.ok(actual.every(a=>/ผู้ที่ได้รับความเห็นชอบให้เป็นสมาชิกสหกรณ์|ผล(?:การ)?อนุมัติ.*สมาชิก|ผล(?:การ)?พิจารณา.*สมัครสมาชิก/.test(a.title)));
  assert.equal(new Set(actual.map(a=>a.href)).size,actual.length);
