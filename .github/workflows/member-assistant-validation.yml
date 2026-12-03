@@ -27,7 +27,15 @@ jobs:
       - name: Remaining QA T07 T13 T15 behavioral gate
         if: success() || failure()
         run: node tests/remaining-qa-t07-t13-t15.mjs
+      - name: Fetch exact published monitor for semantic review
+        run: |
+          git fetch --no-tags --depth=1 origin refs/heads/official-source-monitor
+          monitor_sha=$(git rev-parse FETCH_HEAD)
+          git show "$monitor_sha:data/official-source-monitor.json" > /tmp/official-source-monitor.json
+          echo "PUBLISHED_MONITOR_COMMIT $monitor_sha"
       - name: Generate unapproved semantic review candidate
+        env:
+          SEMANTIC_MONITOR_PATH: /tmp/official-source-monitor.json
         run: node scripts/generate-semantic-review-candidate.mjs
       - uses: actions/upload-artifact@v4
         if: always()
