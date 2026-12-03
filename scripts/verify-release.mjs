@@ -1,7 +1,12 @@
 import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {runHistoricalSuite,historicalSuites} from '../tests/helpers/run-historical-suite.mjs';
 const root=new URL('../',import.meta.url),tests=fs.readdirSync(new URL('../tests/',import.meta.url)).filter(x=>/\.(?:mjs|cjs)$/.test(x)).sort();
 const results=[];
+const candidate=spawnSync(process.execPath,['scripts/generate-semantic-review-candidate.mjs'],{cwd:fileURLToPath(root),stdio:'inherit'});
+results.push({script:'scripts/generate-semantic-review-candidate.mjs',fixture:true,status:candidate.status,signal:candidate.signal,error:candidate.error?.message,passed:!candidate.error&&candidate.status===0});
+console.log('RELEASE_SUITE_RESULT',JSON.stringify(results.at(-1)));
 for(const [script,args]of [['scripts/sync-rule-authority.mjs',['--check']],['scripts/sync-official-runtime.mjs',['--check']],['scripts/sync-service-evidence.mjs',['--check']],...tests.map(x=>['tests/'+x,[]])]){
  const result=runHistoricalSuite(script,args,{cwd:root,stdio:'inherit'});
  const passed=!result.error&&result.status===0;
