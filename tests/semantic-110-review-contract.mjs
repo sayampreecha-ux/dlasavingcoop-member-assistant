@@ -4,9 +4,9 @@ import {createHash} from 'node:crypto';
 import {loadMemberEngine} from './helpers/load-member-engine.mjs';
 const report=JSON.parse(fs.readFileSync(new URL('../docs/quality/semantic-full-answer-review-110-20261024.json',import.meta.url),'utf8'));
 const html=fs.readFileSync(new URL('../index.html',import.meta.url));
-const hash=createHash('sha1').update(Buffer.from(`blob ${html.length}\\0`)).update(html).digest('hex');
+const hash=createHash('sha1').update(Buffer.from(`blob ${html.length}\0`)).update(html).digest('hex');
 const monitorBytes=fs.readFileSync(new URL('../data/official-source-monitor.json',import.meta.url));
-const monitorHash=createHash('sha1').update(Buffer.from(`blob ${monitorBytes.length}\\0`)).update(monitorBytes).digest('hex');
+const monitorHash=createHash('sha1').update(Buffer.from(`blob ${monitorBytes.length}\0`)).update(monitorBytes).digest('hex');
 if(report.runtimeIndexBlobSHA!==hash||report.sourceMonitorBlobSHA!==monitorHash){
  const candidate=JSON.parse(fs.readFileSync(new URL('../review-evidence/semantic-110-candidate.json',import.meta.url),'utf8'));
  assert.equal(candidate.status,'PENDING_HUMAN_REVIEW','changed runtime requires a pending, not auto-approved, candidate');
