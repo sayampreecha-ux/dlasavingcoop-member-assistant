@@ -32,13 +32,18 @@ jobs:
       - name: Funeral facets real UI semantic QA (60 per viewport)
         run: node scripts/browser-funeral-facets-20261024.mjs
       - name: Run every release regression suite
+        env:
+          RELEASE_REPORT_PATH: release-report.json
         run: node scripts/verify-release.mjs
-      - name: Upload pending semantic 110 candidate
+      - name: Upload release, published monitor and pending semantic 110 evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: semantic-110-review-candidate
-          path: review-evidence/semantic-110-candidate.json
+          name: task1-release-and-semantic-evidence
+          path: |
+            release-report.json
+            review-evidence/semantic-110-candidate.json
+            review-evidence/published-official-source-monitor.json
           if-no-files-found: warn
       - name: Three loan products mobile and desktop
         run: node scripts/browser-loan-product-scope.mjs
