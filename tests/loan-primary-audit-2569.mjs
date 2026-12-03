@@ -41,6 +41,10 @@ try {
  globalThis.Date=class extends RealDate { constructor(...a){super(...(a.length?a:['2026-11-20T12:00:00Z']));} static now(){return new RealDate('2026-11-20T12:00:00Z').getTime();} };
  const scoped=loadMemberEngine(),freshSnapshot=scoped.getSourceRegistry();
  freshSnapshot.lastSyncAt='2026-11-20T12:00:00Z';for(const monitor of freshSnapshot.monitors||[])monitor.lastSuccessfulCheck='2026-11-20T12:00:00Z';
+ // A fresh index check alone is insufficient: primary bytes must also have a
+ // successful check at the fixture clock. Refresh only unchanged, independently
+ // verified current documents; pending/changed documents remain evidence-locked.
+ for(const doc of freshSnapshot.documents||[])if(doc.status==='CURRENT'&&doc.contentHash&&doc.metadataReview?.primaryBytesVerified===true)doc.lastContentCheck='2026-11-20T12:00:00Z';
  scoped.applySourceMonitor(freshSnapshot);
  const contract=scoped.answer('กู้รวมหนี้ กู้พิเศษสัญญาใหม่กับสัญญาเดิมทำอย่างไร');
  assert.equal(contract.domain,'qualityOfLifeCurrent');assert.equal(contract.intent,'loan_special_quality');assert.match(contract.answer,/หักกลบ/);
