@@ -69,7 +69,7 @@ try{
      assert.match(actual,/ติดตามคำขอสวัสดิการคลอดบุตร/,domain+'/'+row.turn+' tracking handoff missing');
      assert.ok(await reviewPage.locator('#out a[href*="contact"]').count(),domain+'/'+row.turn+' official contact link missing');
     }else{
-     assert.match(actual,/ยังตรวจสอบ|ยังยืนยัน|กำลังยืนยัน|ยังไม่พอ|ยังต้องตรวจ|ต้องให้ฝ่ายสวัสดิการยืนยัน/,domain+'/'+row.turn+' childbirth evidence lock missing');
+     assert.match(actual,/ยังตรวจสอบ|ยังอยู่ระหว่างตรวจสอบ|ยังยืนยัน|กำลังยืนยัน|ยังไม่พอ|ยังต้องตรวจ|ต้องให้ฝ่ายสวัสดิการยืนยัน/,domain+'/'+row.turn+' childbirth evidence lock missing');
      assert.doesNotMatch(actual,/1,000 บาท|120 วัน|ไม่เกิน 3 คน/,domain+'/'+row.turn+' unsupported legacy childbirth rule');
      assert.ok(await reviewPage.locator('#out a[href*="No=2700"]').count(),domain+'/'+row.turn+' current official welfare index missing');
     }
