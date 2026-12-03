@@ -287,7 +287,9 @@ function unique(items){
     // The homepage often omits publication timestamps; retain the dated official-list record.
     const dated=x.publishedAt && Number.isFinite(Date.parse(x.publishedAt));
     const previousDated=previous?.publishedAt && Number.isFinite(Date.parse(previous.publishedAt));
-    if(!previous || (dated && !previousDated) || (Boolean(dated)===Boolean(previousDated) && x.score>previous.score)) map.set(key,x);
+    const sourcePriority=x.source==='official-loan'?2:x.source==='official-notice'?1:0;
+    const previousSourcePriority=previous?.source==='official-loan'?2:previous?.source==='official-notice'?1:0;
+    if(!previous || sourcePriority>previousSourcePriority || (sourcePriority===previousSourcePriority && ((dated && !previousDated) || (Boolean(dated)===Boolean(previousDated) && x.score>previous.score)))) map.set(key,x);
   }
   return [...map.values()];
 }
@@ -377,7 +379,16 @@ async function approvalRecord(item){
     summary:'ตรวจประกาศผลอนุมัติจากเว็บไซต์สหกรณ์ ไม่ยืนยันผลรายบุคคล'
   });
 }
-const approvalCandidates=allCandidates.filter(x=>approvalCategory(x.title)&&directOfficialDetail(x.url));
+const approvalCandidates=allCandidates.filter(x=>approvalCategory(x.title)&&directOfficialDetail(x.url))
+  .sort((a,b)=>{
+    const priority=x=>x.source==='official-loan'?0:x.source==='official-notice'?1:2;
+    return priority(a)-priority(b)||Date.parse(b.publishedAt||0)-Date.parse(a.publishedAt||0);
+  });
+if(process.env.NEWS_PIPELINE_DIAGNOSTICS==='1'){
+  const targetIndex=approvalCandidates.findIndex(x=>x.id==='official-4946');
+  const target=targetIndex>=0?approvalCandidates[targetIndex]:null;
+  console.log('APPROVAL_CANDIDATE_DIAGNOSTICS '+JSON.stringify({count:approvalCandidates.length,targetIndex,target:target?{id:target.id,source:target.source,title:target.title,url:target.url}:null}));
+}
 async function fetchDetails(items, load){
   const results=[];
   const batchSize=8;
