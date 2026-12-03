@@ -63,11 +63,16 @@ try{
     assert.match(actual,/ประกาศ|อนุมัติ|เอกสาร|สินเชื่อ|สถานะ/,domain+'/'+row.turn);
     assert.doesNotMatch(actual,/คุณได้รับอนุมัติแล้ว|โอนให้คุณแล้ว/);
    }
-   const childbirthEvidenceLocked=domain==='welfare'&&/คลอดบุตร|คลอดลูก/.test(row.question);
+   const childbirthEvidenceLocked=domain==='welfare'&&(row.topic==='welfare:childbirth'||/คลอดบุตร|คลอดลูก/.test(row.question)||String(row.intent||'').includes('childbirth'));
    if(childbirthEvidenceLocked){
-    assert.match(actual,/ยังตรวจสอบ|ยังยืนยัน|กำลังยืนยัน/,domain+'/'+row.turn+' childbirth evidence lock missing');
-    assert.doesNotMatch(actual,/1,000 บาท|120 วัน|ไม่เกิน 3 คน/,domain+'/'+row.turn+' unsupported legacy childbirth rule');
-    assert.ok(await reviewPage.locator('#out a[href*="No=2700"]').count(),domain+'/'+row.turn+' current official welfare index missing');
+    if(row.intent==='scoped_application_tracking_handoff'){
+     assert.match(actual,/ติดตามคำขอสวัสดิการคลอดบุตร/,domain+'/'+row.turn+' tracking handoff missing');
+     assert.ok(await reviewPage.locator('#out a[href*="contact"]').count(),domain+'/'+row.turn+' official contact link missing');
+    }else{
+     assert.match(actual,/ยังตรวจสอบ|ยังยืนยัน|กำลังยืนยัน|ยังไม่พอ/,domain+'/'+row.turn+' childbirth evidence lock missing');
+     assert.doesNotMatch(actual,/1,000 บาท|120 วัน|ไม่เกิน 3 คน/,domain+'/'+row.turn+' unsupported legacy childbirth rule');
+     assert.ok(await reviewPage.locator('#out a[href*="No=2700"]').count(),domain+'/'+row.turn+' current official welfare index missing');
+    }
    }else{
     const accepted=[row.answerFull,...(row.monitorVariants||[]).map(x=>x.answerFull)];
     assert.ok(accepted.some(expected=>norm(actual).includes(norm(expected))),domain+'/'+row.turn+' FULL visible answer mismatch: '+actual);
