@@ -119,8 +119,23 @@
   }
   function documentScope(doc,text=''){
     const declared=[...new Set([...(doc.affects||[]),...(doc.affectedRuleIds||[]).map(x=>debtRules[x]).filter(Boolean),...((doc.affectedRuleIds||[]).includes('shareBackedLoanCurrent')?['shareBackedLoan']:[])])];
-    // A childbirth criteria attachment governs childbirth only, not every welfare or scholarship question.
-    if(/คลอดบุตร/.test(doc.title||'')&&!/(?:คลอดบุตร|คลอดลูก|เงินช่วยคลอด|ค่าคลอด|มีลูก)/.test(text))return [];
+    // Welfare documents from the combined official index are scoped to their own benefit.
+    // General welfare forms affect document/procedure questions, not entitlement amounts.
+    const welfareScopes=[
+      {title:/บิดาหรือมารดาสมาชิกถึงแก่กรรม/,query:/(?:บิดา|มารดา|พ่อ|แม่).*(?:เสียชีวิต|ถึงแก่กรรม)|ถึงแก่กรรม/},
+      {title:/คู่สมรสหรือบุตรสมาชิกถึงแก่กรรม/,query:/(?:คู่สมรส|สามี|ภรรยา|บุตร|ลูก).*(?:เสียชีวิต|ถึงแก่กรรม)|ถึงแก่กรรม/},
+      {title:/แบบฟอร์มขอรับเงินสงเคราะห์สมาชิก.*สมาชิกถึงแก่กรรม|ตัวอย่าง.*สมาชิกถึงแก่กรรม/,query:/สมาชิก.*(?:เสียชีวิต|ถึงแก่กรรม)|มรณบัตร|เอกสาร.*เสียชีวิต/},
+      {title:/แบบฟอร์มขอรับเงินสงเคราะห์สมาชิก.*ผู้ประสบภัย|ตัวอย่าง.*ประสบภัย/,query:/ผู้ประสบภัย|น้ำท่วม|ไฟไหม้|ประสบภัย|ภัยพิบัต/},
+      {title:/สมาชิกถึงแก่กรรม/,query:/สมาชิก.*(?:เสียชีวิต|ถึงแก่กรรม|มรณภาพ)|มรณบัตร/},
+      {title:/ผู้ประสบภัย/,query:/ผู้ประสบภัย|น้ำท่วม|ไฟไหม้|ประสบภัย|ภัยพิบัต/},
+      {title:/คลอดบุตร/,query:/คลอดบุตร|คลอดลูก|เงินช่วยคลอด|ค่าคลอด|มีลูก/},
+      {title:/สมรส/,query:/สมรส|แต่งงาน|จดทะเบียน/},
+      {title:/ศาสนา/,query:/ศาสนา|อุปสมบท|บวช/},
+      {title:/สำเร็จการศึกษา/,query:/สำเร็จการศึกษา|จบการศึกษา|เรียนจบ|รับปริญญา/},
+      {title:/แบบฟอร์มขอรับเงินสวัสดิการต่างๆ|ตัวอย่าง.*แบบฟอร์มสวัสดิการต่างๆ/,query:/เอกสาร|แบบฟอร์ม|ยื่น|ขั้นตอน|ขอแบบ|ดาวน์โหลด/}
+    ];
+    const scopedWelfare=welfareScopes.find(rule=>rule.title.test(doc.title||''));
+    if(scopedWelfare&&!scopedWelfare.query.test(text))return [];
     // A dividend payment notice does not change share capital or loan eligibility rules.
     if(declared.includes('dividendPatronage')&&declared.every(domain=>domain==='shares'||domain==='dividendPatronage')&&/การจ่ายเงินปันผล.*เงินเฉลี่ยคืน/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length)return ['dividendPatronage'];
     const titledDebt=debtLoanProduct(doc.title||'');if(titledDebt)declared.push(debtRules[titledDebt]);
