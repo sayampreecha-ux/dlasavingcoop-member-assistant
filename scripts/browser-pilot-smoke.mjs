@@ -11,7 +11,7 @@ try{
   // Optional reviewed-state fixture isolates exact-rule regression from live detection.
   // Assertions and all source patterns are unchanged; live-state UI has its own gate.
   if(process.env.MEMBER_MONITOR_FIXTURE)await page.route('**/official-source-monitor.json',route=>route.fulfill({json:JSON.parse(fs.readFileSync(process.env.MEMBER_MONITOR_FIXTURE,'utf8'))}));
-  if(process.env.MEMBER_MONITOR_FIXTURE)await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'domcontentloaded'});
+  if(process.env.MEMBER_MONITOR_FIXTURE&&!process.env.MEMBER_LIVE_CLOCK)await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!globalThis.COOP_APP);
   // Wait for the asynchronous official-source refresh before capturing expected answers.
   await page.waitForFunction(()=>document.getElementById('q') && !document.getElementById('q').disabled);
