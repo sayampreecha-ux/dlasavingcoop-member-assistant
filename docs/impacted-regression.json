@@ -1,8 +1,6 @@
 {
-  "checkedAt": "2026-12-03T07:47:21.397Z",
-  "impactedDomains": [
-    "welfare"
-  ],
+  "checkedAt": "2026-12-03T15:07:46.316Z",
+  "impactedDomains": [],
   "permanentLineRecords": 69,
   "rerunQuestions": 0,
   "PASS": 0,

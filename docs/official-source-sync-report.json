@@ -1,30 +1,9 @@
 {
-  "checkedAt": "2026-12-03T07:47:21.397Z",
-  "processed": 2,
-  "unchanged": 6,
-  "changes": [
-    "doc-5476d4b6e6379de0d9de",
-    "doc-3ee9e5840c54fc278de7",
-    "doc-c95397058d0a257d5975",
-    "doc-ae58b7e1deb33c8a092f",
-    "doc-292aec9754a67cfe66a3",
-    "doc-b34482b0b36c4d291e88",
-    "doc-787ca12f33b15dda3b93",
-    "doc-b9424edb5f684b8e006a",
-    "doc-fc2538abe94c6ec5bcad",
-    "doc-e909a93ea5d8fd9416a9",
-    "doc-7be441d9175bba3b9789",
-    "doc-d9221ce7c1a86a3901c0",
-    "doc-bdd97e2d3c5933ccdb8e",
-    "doc-f4fa555f5c0fe5b38e7b",
-    "doc-d4b5929c142244583c81",
-    "doc-daed6923200e12aa5b71",
-    "doc-6a4c23b64c024a660539",
-    "doc-2658a26fdade1659c4cf"
-  ],
-  "impactedDomains": [
-    "welfare"
-  ],
+  "checkedAt": "2026-12-03T15:07:46.316Z",
+  "processed": 0,
+  "unchanged": 8,
+  "changes": [],
+  "impactedDomains": [],
   "errors": [
     {
       "document": "doc-ae58b7e1deb33c8a092f",
