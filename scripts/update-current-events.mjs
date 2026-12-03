@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {directFacebookPost,facebookTopicKey,normalizeGraphPosts,chooseLatestFacebookByTopic} from './facebook-direct-source.mjs';
 
 const HOME='https://www.dlasavingcoop.com/';
@@ -361,6 +362,7 @@ async function approvalRecord(item){
     publishedAt:item.publishedAt||null,
     cutOffDate,transferDate,firstInstallmentMonth,
     documentUrl:documentLinks[0]||null,
+    contentHash:createHash('sha256').update(body,'utf8').digest('hex'),
     lastCheckedAt:new Date().toISOString(),
     summary:'ตรวจประกาศผลอนุมัติจากเว็บไซต์สหกรณ์ ไม่ยืนยันผลรายบุคคล'
   });
