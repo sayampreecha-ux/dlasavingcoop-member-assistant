@@ -4396,7 +4396,7 @@ function refreshOfficialMonitor(){
   if(Date.now()-sourceMonitorFetchedAt<15*60*1000)return Promise.resolve();
   sourceMonitorPromise=(async()=>{
     const remote='https://raw.githubusercontent.com/sayampreecha-ux/dlasavingcoop-member-assistant/official-source-monitor/data/official-source-monitor.json';
-    for(const url of [remote,'./data/official-source-monitor.json']){
+    for(const url of ['./data/official-source-monitor.json',remote]){
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);
       try{const response=await fetch(url,{signal:controller.signal,cache:'no-store'});if(!response.ok)continue;COOP_APP.applySourceMonitor(await response.json());break;}catch{}finally{clearTimeout(timer);}
     }
@@ -4404,7 +4404,7 @@ function refreshOfficialMonitor(){
   })().finally(()=>{sourceMonitorPromise=null;});
   return sourceMonitorPromise;
 }
-// Keep input available on slow/failed networks; refresh the monitor without blocking taps.
+// Refresh the same-origin published monitor first; the bounded remote fallback remains available.
 if(typeof fetch==='function')refreshOfficialMonitor().catch(()=>{});
 async function ask(text,{continuation=false}={}){
   let value=String(text||'').trim();
@@ -4413,6 +4413,9 @@ async function ask(text,{continuation=false}={}){
   if(!value)return;
   if(isApprovalRequest(value)&&!approvalDataLoaded){out.classList.remove('hidden');ensureApprovalData().then(()=>ask(value,{continuation}));return;}
   out.classList.remove('hidden');
+  // Do not answer from the older embedded registry while the first published-monitor load is in flight.
+  const monitorLoad=refreshOfficialMonitor();
+  if(sourceMonitorPromise){out.innerHTML='<div class="body">กำลังตรวจสอบหลักเกณฑ์ทางการล่าสุด...</div>';await monitorLoad;}
   // Preserve previously opened answers and their topic buttons during navigation.
   try{
     // Do not block a member's question on the remote source-monitor endpoint.
