@@ -18,7 +18,7 @@ if(!url){
 }
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 try{
- for(const width of [390,1365]){
+ for(const width of [390,430,1365,1920]){
   const page=await browser.newPage({viewport:{width,height:844}});
   try{
    await page.goto(url||'http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
