@@ -1582,13 +1582,10 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
     const kind=Object.keys(aliases).find(key=>aliases[key].test(q));
     if(!kind)return null;
     const flow=WELFARE_FLOWS[kind];
-    return res('welfare_topic_navigation',flow.title+' — เลือกคำถามที่ต้องการตรวจสอบได้เลยครับ',{
-      decision:'NAVIGATION_ONLY',status:'หัวข้อสวัสดิการ',requiredFact:'welfareKind',
-      details:['เมนูนี้ใช้เลือกหัวข้อและเริ่มถามข้อมูลเท่านั้น ยังไม่ใช่การรับรองสิทธิหรือจำนวนเงิน','ระบบจะตรวจหลักเกณฑ์และวันที่มีผลก่อนตอบเรื่องคุณสมบัติ วงเงิน หรือกำหนดยื่น'],
-      actions:[['📄 แบบคำขอและหลักเกณฑ์สวัสดิการ',S.welfareForms],['☎️ ติดต่อเจ้าหน้าที่สวัสดิการ','tel:0815157253']],
-      sources:[src('แบบฟอร์มและหลักเกณฑ์สวัสดิการ',S.welfareForms),src('ระเบียบสวัสดิการสมาชิก',S.welfareRule)],
-      followups:[flow.title+' มีสิทธิหรือไม่',flow.title+' ใช้เอกสารอะไร','หลักเกณฑ์'+flow.title]
-    });
+    // A welfare menu selection must enter the normal answer pipeline, not stop at
+    // a navigation-only prompt. This preserves the freshness/evidence gate and
+    // returns the topic's verified answer, documents, and follow-up questions.
+    return answer(flow.title);
   }
 
   function startWelfareFlow(q){
