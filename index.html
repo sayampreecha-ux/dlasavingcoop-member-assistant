@@ -3030,7 +3030,7 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
     if(r?.scenario?.target)return r.scenario.target;
     if(r?.intent==='scholarship'||r?.intent==='live_schedule'&&/ทุน.*(?:ลูก|บุตร)|สวัสดิการ.*การศึกษาบุตร/.test(q))return 'scholarship';
     if(r?.intent==='loan_vacation')return 'leisureLoanCurrent';
-    if(/ฝากพิเศษ|ออมทรัพย์พิเศษ|เงินฝาก.*พิเศษ/.test(q)&&/^deposit/.test(r?.intent||''))return 'depositSpecial';
+    if(/ฝากพิเศษ|ออมทรัพย์พิเศษ|เงินฝาก.*พิเศษ/.test(q))return 'depositSpecial';
     if(r?.intent==='welfare_disaster')return 'welfareDisaster';
     const welfareKind=Object.keys(WELFARE_FLOWS).find(k=>WELFARE_FLOWS[k].intent===r?.intent);if(welfareKind)return 'welfare:'+welfareKind;
     if(/คลอดบุตร|คลอดลูก/.test(q))return 'welfare:childbirth';
@@ -3350,7 +3350,7 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
     const scopedRuleFacet=['ordinaryLoanCurrent','emergencyLoanCurrent','qualityOfLifeCurrent'].includes(state?.topic)&&/^(?:คุณสมบัติอะไรบ้าง|วงเงินสูงสุดเท่าไร|วงเงินเท่าไร|ผ่อนได้กี่งวด|ดอกเบี้ยเท่าไร|ใช้เอกสารอะไร|มีเอกสารอะไรบ้าง|ต้องเป็นสมาชิกกี่เดือน)$/.test(raw);
     const guardQuery=scopedRuleFacet?contextualize(raw,state.topic):prior?.requiredFact==='loanProduct'&&loanProduct(raw)&&choice&&!newQuestion?raw+' '+state.question:!newQuestion&&(prior?.requiredFact||options.continuation||correction)?(state.question||contextualize(raw,state?.topic)):contextualize(raw,state?.topic);
     const guard=freshnessStatus(guardQuery);
-    if(!guard.allowed){result=answer(guardQuery);const nextTopic=state?.topic||topicOf(guardQuery,result)||topicOf(raw,result)||'';return {result,state:{...state,result,topic:nextTopic,question:guardQuery},query:guardQuery};}
+    if(!guard.allowed){result=answer(guardQuery);const nextTopic=topicOf(raw,result)||state?.topic||topicOf(guardQuery,result)||'';return {result,state:{...state,result,topic:nextTopic,question:guardQuery},query:guardQuery};}
     if(prior?.flowId==='disaster_property_review'&&(choice||(!newQuestion&&!questionDomain(raw)))){
       const facts={...(prior.facts||{})};
       if(prior.requiredFact==='residence'){
