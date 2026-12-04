@@ -82,9 +82,13 @@ for(const start of ['สวัสดิการคลอดบุตร','ท�
 {
  const fs=await import('node:fs');const d=JSON.parse(fs.readFileSync(new URL('../data/current-events.json',import.meta.url),'utf8'));
  const a=loadMemberEngine();a.setApprovalIndex(d.approvalIndex,d.lastCheckedAt);
- let t=a.conversationTurn('ประกาศผลอนุมัติเงินกู้สามัญล่าสุด');assert.equal(t.state.noticeId,'official-4946');
- for(const [q,must] of [['เป็นรอบไหน',/15 ตุลาคม 2569/],['วันโอนเมื่อไร',/30 ตุลาคม 2569/],['งวดแรกเมื่อไร',/พฤศจิกายน 2569/],['ดูเอกสารได้ที่ไหน',/ประกาศสาธารณะ/],['มีรายชื่อหรือไม่',/ไม่ยืนยันว่าผู้ถามได้รับอนุมัติ/],['ตรวจสถานะตัวเองได้ไหม',/ยังยืนยันสถานะของคุณไม่ได้/],['ถ้ายังไม่พบต้องทำอย่างไร',/ยังไม่ใช่ผลปฏิเสธ/],['ต้องติดต่อใคร',/ฝ่ายสินเชื่อ/],['มีประกาศใหม่หรือยัง',/ข้อมูลตรวจสอบล่าสุด/]]){
-  t=a.conversationTurn(q,t.state,{continuation:true});assert.equal(t.state.topic,'approval-announcement');assert.match(t.result.answer,must,q);assert.equal(t.state.noticeId,'official-4946','notice product/round must remain ordinary');
+ const historical4946=d.approvalIndex.find(x=>x.id==='official-4946');
+ assert.ok(historical4946,'official-4946 must remain ingested in the approval index');
+ assert.equal(historical4946.sourceState,'DIRECT_VERIFIED');
+ assert.equal(historical4946.directSourceUrl,'https://www.dlasavingcoop.com/show.php?No=4946');
+ let t=a.conversationTurn('ประกาศผลอนุมัติเงินกู้สามัญล่าสุด');assert.equal(t.state.noticeId,'official-4965');
+ for(const [q,must] of [['เป็นรอบไหน',/13 พฤศจิกายน 2569/],['วันโอนเมื่อไร',/30 พฤศจิกายน 2569/],['งวดแรกเมื่อไร',/ธันวาคม 2569/],['ดูเอกสารได้ที่ไหน',/ประกาศสาธารณะ/],['มีรายชื่อหรือไม่',/ไม่ยืนยันว่าผู้ถามได้รับอนุมัติ/],['ตรวจสถานะตัวเองได้ไหม',/ยังยืนยันสถานะของคุณไม่ได้/],['ถ้ายังไม่พบต้องทำอย่างไร',/ยังไม่ใช่ผลปฏิเสธ/],['ต้องติดต่อใคร',/ฝ่ายสินเชื่อ/],['มีประกาศใหม่หรือยัง',/ข้อมูลตรวจสอบล่าสุด/]]){
+  t=a.conversationTurn(q,t.state,{continuation:true});assert.equal(t.state.topic,'approval-announcement');assert.match(t.result.answer,must,q);assert.equal(t.state.noticeId,'official-4965','latest ordinary-loan notice must remain selected through follow-ups');
   assert.doesNotMatch(t.result.answer,/ข้อความนี้ยังไม่พอระบุคำถาม|ต้องการส่งหรือขอเอกสารเรื่องใด|เป็นเงินกู้ประเภทไหนครับ/);
   assert.ok(t.result.sources.length>0);
  }
