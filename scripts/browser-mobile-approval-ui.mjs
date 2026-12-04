@@ -29,9 +29,9 @@ try{
    const block=page.locator('.tracking-notices').first();
    const text=await block.innerText();
    assert.match(text,/พบประกาศผลอนุมัติเงินกู้สามัญ/);
-   assert.match(text,/ตัดเอกสาร 15 ต.ค. 2569/);
-   assert.match(text,/กำหนดรอบโอน 30 ต.ค. 2569/);
-   assert.match(text,/เริ่มงวดแรก พ.ย. 2569/);
+   assert.match(text,/ตัดเอกสาร 13 พ.ย. 2569/);
+   assert.match(text,/กำหนดรอบโอน 30 พ.ย. 2569/);
+   assert.match(text,/เริ่มงวดแรก ธ.ค. 2569/);
    assert.doesNotMatch(text,/ตัดเอกสาร 2026-10-15|กำหนดรอบโอน 2026-10-30/);
    assert.match(await block.locator('.notice-found-lead').innerText(),/ไม่สามารถยืนยันผลอนุมัติรายบุคคลหรือการโอนเงินสำเร็จ/);
    const more=block.locator('details.notice-more');
