@@ -75,8 +75,8 @@ try{
   await noticePage.goto(process.env.CONTINUITY_BASE_URL||'http://127.0.0.1:'+server.address().port,{waitUntil:'networkidle'});
   await noticePage.locator('#q').fill('ประกาศผลอนุมัติเงินกู้สามัญล่าสุด');
   await noticePage.locator('#form').evaluate(el=>el.requestSubmit());
-  assert.match(await noticePage.locator('#out .body').innerText(),/15 ตุลาคม 2569/);
-  for(const [question,expected]of [['เป็นรอบไหน',/15 ตุลาคม 2569/],['วันโอนเมื่อไร',/30 ตุลาคม 2569/],['งวดแรกเมื่อไร',/พฤศจิกายน 2569/],['ดูเอกสารได้ที่ไหน',/ประกาศสาธารณะ/],['มีรายชื่อหรือไม่',/ไม่ยืนยันว่าผู้ถามได้รับอนุมัติ/],['ตรวจสถานะตัวเองได้ไหม',/ยังยืนยันสถานะของคุณไม่ได้/],['ถ้ายังไม่พบต้องทำอย่างไร',/ยังไม่ใช่ผลปฏิเสธ/],['ต้องติดต่อใคร',/ฝ่ายสินเชื่อ/],['มีประกาศใหม่หรือยัง',/ข้อมูลตรวจสอบล่าสุด/]]){
+  assert.match(await noticePage.locator('#out .body').innerText(),/13 พฤศจิกายน 2569/);
+  for(const [question,expected]of [['เป็นรอบไหน',/13 พฤศจิกายน 2569/],['วันโอนเมื่อไร',/30 พฤศจิกายน 2569/],['งวดแรกเมื่อไร',/ธันวาคม 2569/],['ดูเอกสารได้ที่ไหน',/ประกาศสาธารณะ/],['มีรายชื่อหรือไม่',/ไม่ยืนยันว่าผู้ถามได้รับอนุมัติ/],['ตรวจสถานะตัวเองได้ไหม',/ยังยืนยันสถานะของคุณไม่ได้/],['ถ้ายังไม่พบต้องทำอย่างไร',/ยังไม่ใช่ผลปฏิเสธ/],['ต้องติดต่อใคร',/ฝ่ายสินเชื่อ/],['มีประกาศใหม่หรือยัง',/ข้อมูลตรวจสอบล่าสุด/]]){
    await noticePage.locator('#q').fill(question);await noticePage.locator('#form').evaluate(el=>el.requestSubmit());
    const actual=await noticePage.locator('#out .body').innerText();assert.match(actual,expected,question);if(question==='มีประกาศใหม่หรือยัง')assert.match(actual,/เงินกู้สามัญ/,'latest within selected product');
    assert.doesNotMatch(actual,/ข้อความนี้ยังไม่พอระบุคำถาม|ต้องการส่งหรือขอเอกสารเรื่องใด|เป็นเงินกู้ประเภทไหนครับ/);
