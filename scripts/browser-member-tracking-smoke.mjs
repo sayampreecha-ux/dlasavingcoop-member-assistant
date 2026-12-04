@@ -24,8 +24,8 @@ try{for(const width of [390,1365]){
  assert.equal(allLinks.length,actual.length+attachments.length,'unexpected non-official announcement or attachment link');
  assert.equal(attachments.length,actual.length,'each verified approval announcement retains its supporting document link');
  assert.ok(attachments.every(a=>a.title.includes('เปิดเอกสารที่แนบกับประกาศ')),'documents labelled correctly');
- assert.ok(actual.some(a=>a.href==='https://www.dlasavingcoop.com/show.php?No=4937'&&a.title.includes('เคยเป็นสมาชิก')));
- assert.ok(actual.some(a=>a.href==='https://www.dlasavingcoop.com/show.php?No=4936'&&a.title.includes('ไม่เคยเป็นสมาชิก')));
+ assert.ok(actual.some(a=>a.href==='https://www.dlasavingcoop.com/show.php?No=4973'&&a.title.includes('เคยเป็นสมาชิก')));
+ assert.ok(actual.some(a=>a.href==='https://www.dlasavingcoop.com/show.php?No=4969'&&a.title.includes('ไม่เคยเป็นสมาชิก')));
  console.log('MEMBER_BROWSER_ACTUAL',JSON.stringify({width,actual}));
  assert.ok(actual.every(a=>/ผู้ที่ได้รับความเห็นชอบให้เป็นสมาชิกสหกรณ์|ผล(?:การ)?อนุมัติ.*สมาชิก|ผล(?:การ)?พิจารณา.*สมัครสมาชิก/.test(a.title)));
  assert.equal(new Set(actual.map(a=>a.href)).size,actual.length);
