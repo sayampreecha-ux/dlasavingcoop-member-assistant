@@ -23,6 +23,22 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.62.1
           npx playwright install chromium
           node -e "(async()=>{const b=await require('playwright').chromium.launch({headless:true,args:['--no-sandbox']});const p=await b.newPage();await p.goto('about:blank');await b.close();console.log('CHROMIUM_LAUNCH_PASS')})().catch(e=>{console.error(e);process.exit(1)})"
+      - name: Install Thai font for browser acceptance
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core
+          fc-cache -f
+          fc-list | grep -i "Noto Sans Thai"
+      - name: Thai font rendering mobile and desktop
+        run: node scripts/browser-thai-font-acceptance.mjs
+      - name: Upload Thai font browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thai-font-mobile-desktop-evidence
+          path: thai-font-evidence/
+          if-no-files-found: error
       - name: Verify the Pages monitor fallback on mobile and desktop
         run: |
           bash scripts/stage-pages-monitor.sh _site
