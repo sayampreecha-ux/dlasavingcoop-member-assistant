@@ -46,8 +46,8 @@ try {
     await page.evaluate(() => refreshOfficialMonitor());
     assert.equal(await page.evaluate(() => COOP_APP.getSourceRegistry().lastSyncAt), monitor.lastSyncAt);
 
-    const cases = [
-      ['ซื้อหุ้นเพิ่มรายเดือน', /5,000 หุ้นต่อเดือน/],
+    // The current 5,000-shares/month ceiling applies to changing the monthly share rate, not the separate share-purchase campaign.\n    const cases = [
+      ['เพิ่มหุ้นรายเดือนได้ไหม', /5,000 หุ้นต่อเดือน/],
       ['กู้หุ้นวงเงินเท่าไร', /90%/],
       ['กู้ปรับโครงสร้างหนี้ ใช้เอกสารอะไร', /ย้อนหลัง 1 เดือน/],
       ['กู้ในฐานะผู้ค้ำประกัน ใช้เอกสารอะไร', /ย้อนหลัง 3 เดือน/],
