@@ -408,7 +408,10 @@ body{margin:0;background:linear-gradient(180deg,#fffdf7 0,#f6f8f3 48%,#eef5ef 10
     const primaryBytesVerified=Boolean(pending?.contentHash&&pending?.lastContentCheck&&!pending?.contentError);
     const url=primaryBytesVerified?(pending?.originalUrl||pending?.officialIndexUrl||result.sources?.[0]?.url||registry.monitors[0].url):(pending?.officialIndexUrl||pending?.originalUrl||result.sources?.[0]?.url||registry.monitors[0].url);
     const message=result.reason==='PENDING_DOCUMENT'?'พบเอกสารทางการเรื่อง '+title+' ที่อาจเปลี่ยนเงื่อนไขเรื่องนี้ กำลังยืนยันผลกระทบครับ จึงยังใช้ตัวเลขหรือเงื่อนไขเดิมฟันธงไม่ได้':'ยังยืนยันกฎที่มีผลในช่วงเวลาที่ถามไม่ได้ครับ กรุณาตรวจหลักเกณฑ์ทางการหรือให้เจ้าหน้าที่ตรวจฉบับที่ใช้กับกรณีนี้';
-    return {intent:'freshness_evidence_lock',answer:message+' โปรดตรวจวันที่มีผลและข้อที่เกี่ยวข้องจากเอกสารต้นฉบับ หรือให้เจ้าหน้าที่ตรวจหลักเกณฑ์สำหรับคำถามนี้ โดยไม่ส่งรหัสผ่าน OTP หรือ PIN',status:'ต้องยืนยันหลักฐาน',decision:'EVIDENCE_LOCK',evidenceState:result.reason,answerClass:'CURRENT_RULE',details:[title,'ตรวจวันที่มีผลและข้อที่แก้ไขก่อนประเมินสิทธิสมาชิก'],actions:[['ตรวจเอกสารต้นฉบับ',url],['ติดต่อเจ้าหน้าที่','https://www.dlasavingcoop.com/show.php?Category=contact'],...(pending?.officialIndexUrl&&pending.officialIndexUrl!==url?[['หน้าที่เผยแพร่ต้นฉบับ',pending.officialIndexUrl]]:[])],sources:[{title,url}],freshness:result};
+    // Preserve the identified product domain while keeping the evidence lock in force.
+    const domainByScope={ordinaryLoan:'ordinaryLoanCurrent',emergencyLoan:'emergencyLoanCurrent',qualityOfLife:'qualityOfLifeCurrent',specialHousing:'specialHousingCurrent',redeemMortgage:'redeemMortgageCurrent',educationLoan:'education',disasterLoan:'disaster',shareBackedLoan:'shareBackedLoanCurrent'};
+    const lockedDomain=result.domains?.length===1?domainByScope[result.domains[0]]:undefined;
+    return {intent:'freshness_evidence_lock',...(lockedDomain?{domain:lockedDomain}:{}),answer:message+' โปรดตรวจวันที่มีผลและข้อที่เกี่ยวข้องจากเอกสารต้นฉบับ หรือให้เจ้าหน้าที่ตรวจหลักเกณฑ์สำหรับคำถามนี้ โดยไม่ส่งรหัสผ่าน OTP หรือ PIN',status:'ต้องยืนยันหลักฐาน',decision:'EVIDENCE_LOCK',evidenceState:result.reason,answerClass:'CURRENT_RULE',details:[title,'ตรวจวันที่มีผลและข้อที่แก้ไขก่อนประเมินสิทธิสมาชิก'],actions:[['ตรวจเอกสารต้นฉบับ',url],['ติดต่อเจ้าหน้าที่','https://www.dlasavingcoop.com/show.php?Category=contact'],...(pending?.officialIndexUrl&&pending.officialIndexUrl!==url?[['หน้าที่เผยแพร่ต้นฉบับ',pending.officialIndexUrl]]:[])],sources:[{title,url}],freshness:result};
   }
   // A monitor snapshot can only add locks/check timestamps; it cannot supply answer values or promote rules.
   function mergeMonitor(base,snapshot){
@@ -3469,6 +3472,9 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
   function freshnessStatus(input,now=new Date()){
     const normalized=norm(input),q=isLeisureLoan(normalized)?'กู้สามัญเพื่อการพักผ่อน '+normalized:normalized;
     if(serviceNavigation(q))return {allowed:true,domains:[],...F.asOf(q,now)};
+    // Membership application is a public registration workflow, not a loan-rule query.
+    // Let its dedicated handler return the current form and retain its own fee/evidence lock.
+    if(/สมัครสมาชิก|ใบสมัครสมาชิก|สมัครใหม่|ค่าสมัคร|ค่าหุ้นแรกเข้า|ไม่โอน.*60|ไม่จ่าย.*60/.test(q)&&!personal(q))return {allowed:true,domains:[],...F.asOf(q,now)};
     const depositBalanceOnly=ownDepositBalanceQuery(q);
     const privateOnly=personal(q)&&(/ยอดหนี้|ยอดหุ้น|ยอดเงินฝาก|สถานะ|อนุมัติหรือยัง|otp|password|รหัสผ่าน|ไม่ผ่าน|ถูกปฏิเสธ/i.test(q)||depositBalanceOnly);
     const operationalOnly=/(?:สถานะ|ผลอนุมัติ|อนุมัติ.*หรือยัง|ผ่าน.*หรือยัง|เงิน.*(?:เข้า|โอน).*(?:เมื่อไร|เมื่อไหร่|วันไหน|ช่วงไหน|หรือยัง)|เอกสาร.*(?:ถึง|ลงรับ|รอตรวจ|ได้รับ|ไม่ผ่าน)|คิว|รอบประชุม|ตัดรอบ|หัก.*(?:เงินเดือน|ชำระ).*(?:ไม่ลด|ไม่ขึ้น|ไม่ตัด|ยังไม่)|(?:โอน|ฝาก).*ยอด.*(?:ไม่ขึ้น|ยังไม่)|(?:เช็ค|เช็ก|ตรวจ|ดู).*(?:ยอด|หุ้น|หนี้|เงินฝาก|ค้ำประกันใคร|ค้ำใคร))/.test(q);
