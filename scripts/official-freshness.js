@@ -146,7 +146,9 @@
     if(isShareBackedLoan(text)&&/ไม่เกินทุนเรือนหุ้น/.test(doc.title||''))return [...new Set([...declared,'shareBackedLoan'])];
     // Scope newly published administrative notices to the actual subject.
     // The appraisal-company selection can affect property-collateral procedures only.
-    if(/ผลการคัดเลือกบริษัทประเมินหลักทรัพย์/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length)return /บริษัทประเมิน|ผู้ประเมิน|ประเมินหลักทรัพย์ที่ไหน|ประเมินบ้าน.*กับใคร|ใช้บริษัทประเมิน/.test(text)?['qualityOfLife','specialHousing','redeemMortgage']:[];
+    // The selected-appraiser notice is an administrative vendor list, not a change to loan eligibility or cost rules.
+    // Keep it discoverable as a notice; the signed loan rules already require a cooperative-approved appraiser.
+    if(/ผลการคัดเลือกบริษัทประเมินหลักทรัพย์/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length)return [];
     // Employer-agency remuneration is a separate annual payment, not a loan/share/deposit rule.
     if(/การจ่ายเงินสมนาคุณหน่วยงานต้นสังกัด/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length)return [];
     // Dividend/patronage payment guidance governs payment routing only, not share-capital or loan rules.
