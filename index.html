@@ -351,8 +351,14 @@ body{margin:0;background:linear-gradient(180deg,#fffdf7 0,#f6f8f3 48%,#eef5ef 10
     if(debtProduct&&(doc.affectedRuleIds||[]).includes(debtProduct))return declared;
     if(doc.metadataReview?.documentRole==='APPLICATION_FORM'&&declared.includes('shareBackedLoan')&&!/เอกสาร|หลักฐาน|แบบ|ยื่น|ขั้นตอน/.test(text))return [];
     if(isShareBackedLoan(text)&&/ไม่เกินทุนเรือนหุ้น/.test(doc.title||''))return [...new Set([...declared,'shareBackedLoan'])];
-    // Administrative selection results are discovery records, not evidence that
-    // every member rule changed. Preserve PENDING; explicit rule/conflict links win.
+    // Scope newly published administrative notices to the actual subject.
+    // The appraisal-company selection can affect property-collateral procedures only.
+    if(/ผลการคัดเลือกบริษัทประเมินหลักทรัพย์/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length)return ['qualityOfLife','specialHousing','redeemMortgage'];
+    // Employer-agency remuneration is a separate annual payment, not a loan/share/deposit rule.
+    if(/การจ่ายเงินสมนาคุณหน่วยงานต้นสังกัด/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length)return [];
+    // Dividend/patronage payment guidance governs payment routing only, not share-capital or loan rules.
+    if(/กำหนดแนวทางการจ่ายเงินปันผลหุ้นและเงินเฉลี่ยคืน/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length)return ['dividendPatronage'];
+    // Other administrative selection results are discovery records, not evidence that every member rule changed.
     if(/ผลการ(?:คัดเลือก|จัดซื้อ|จัดจ้าง|ประกวดราคา).*บริษัท/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length&&!/แก้ไข.*(?:ระเบียบ|หลักเกณฑ์)|เปลี่ยน.*(?:สิทธิ|เงื่อนไข)/.test(doc.title||''))return [];
 
     // The depositor, not the word "deposit", determines this regulation's scope.
