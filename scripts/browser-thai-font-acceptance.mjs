@@ -35,7 +35,7 @@ try {
     const result = await page.evaluate(() => {
       const style = getComputedStyle(document.body);
       const title = document.querySelector('.hero h1');
-      const thaiCount = [...(title?.innerText || '')].filter(ch => /[\\u0E00-\\u0E7F]/.test(ch)).length;
+      const thaiCount = [...(title?.innerText || '')].filter(ch => /[\u0E00-\u0E7F]/.test(ch)).length;
       return {
         fontFamily: style.fontFamily,
         notoThaiAvailable: document.fonts.check('16px "Noto Sans Thai"'),
