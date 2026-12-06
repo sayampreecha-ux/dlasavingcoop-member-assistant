@@ -57,7 +57,9 @@ try {
       await page.locator('#q').fill(question);
       await page.locator('#q').press('Enter');
       await page.locator('#out .body').waitFor();
-      assert.match(await page.locator('#out .body').innerText(), expected, question);
+      const actual = await page.locator('#out .body').innerText();
+      console.log('PAGES_MONITOR_CASE', JSON.stringify({ width, question, actual, expected: String(expected) }));
+      assert.match(actual, expected, question);
     }
     const expired = new Date(Date.parse(monitor.lastSyncAt) + 40 * 86400000).toISOString();
     const whenExpired = await page.evaluate(date => {
