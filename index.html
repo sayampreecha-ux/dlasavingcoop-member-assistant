@@ -376,7 +376,8 @@ body{margin:0;background:linear-gradient(180deg,#fffdf7 0,#f6f8f3 48%,#eef5ef 10
     if(/เพื่อปรับโครงสร้างหนี้/.test(doc.title||'')&&(!/กู้[^\n]{0,25}(?:ปรับโครงสร้างหนี้|รีไฟแนนซ์|refinance)/i.test(text)||/เคยปรับ|ปรับโครงสร้างหนี้(?:แล้ว|มา)|หลัง(?:จาก)?ปรับ/.test(text)))return [];
     if(/ไม่เกินทุนเรือนหุ้น/.test(doc.title||'')&&!isShareBackedLoan(text)&&!/ไม่เกิน.*เงินฝาก/.test(text))return [];
     if(/ชำระหนี้สหกรณ์ในฐานะผู้ค้ำ/.test(doc.title||'')&&!/ชำระ.*(?:ฐานะผู้ค้ำ|แทนผู้กู้)|ผู้ค้ำ.*(?:ชำระ|ถูกเรียก|จ่ายแทน)/.test(text))return [];
-    if(/อัตราดอกเบี้ยเงินกู้/.test(doc.title||''))return declared.filter(x=>x==='interest');
+    // A leisure-loan rate notice must not stale ordinary, quality-of-life, housing or mortgage rates.
+    if(/อัตราดอกเบี้ยเงินกู้.*พักผ่อน/.test(doc.title||''))return /พักผ่อน|ท่องเที่ยว/.test(text)?declared.filter(x=>x==='ordinaryLoan'||x==='interest'):[];
     return scope;
   }
   function removedArchiveHasCurrentEvidence(registry,doc,ds,date){
