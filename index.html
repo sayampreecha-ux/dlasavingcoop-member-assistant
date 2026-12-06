@@ -3482,6 +3482,8 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
     // Membership application is a public registration workflow, not a loan-rule query.
     // Let its dedicated handler return the current form and retain its own fee/evidence lock.
     if(/สมัครสมาชิก|ใบสมัครสมาชิก|สมัครใหม่|ค่าสมัคร|ค่าหุ้นแรกเข้า|ไม่โอน.*60|ไม่จ่าย.*60/.test(q)&&!personal(q))return {allowed:true,domains:[],...F.asOf(q,now)};
+    // An unspecified "new loan" cannot be assigned to ordinary-loan rules; ask for the product first.
+    if(/(?:กู้ใหม่.*(?:หักกลบ|ปิดสัญญาเดิม)|(?:หักกลบ|ปิดสัญญาเดิม).*กู้ใหม่)/.test(q)&&!/(?:กู้สามัญ|กู้ฉุกเฉิน|กู้รวมหนี้|กู้เคหะ|ไถ่ถอนจำนอง|กู้เพื่อการศึกษา|กู้ภัยพิบัติ|กู้ปรับโครงสร้างหนี้|กู้ในฐานะผู้ค้ำประกัน|กู้ไม่เกินทุนเรือนหุ้น)/.test(q))return {allowed:true,domains:[],...F.asOf(q,now)};
     const depositBalanceOnly=ownDepositBalanceQuery(q);
     const privateOnly=personal(q)&&(/ยอดหนี้|ยอดหุ้น|ยอดเงินฝาก|สถานะ|อนุมัติหรือยัง|otp|password|รหัสผ่าน|ไม่ผ่าน|ถูกปฏิเสธ/i.test(q)||depositBalanceOnly);
     const operationalOnly=/(?:สถานะ|ผลอนุมัติ|อนุมัติ.*หรือยัง|ผ่าน.*หรือยัง|เงิน.*(?:เข้า|โอน).*(?:เมื่อไร|เมื่อไหร่|วันไหน|ช่วงไหน|หรือยัง)|เอกสาร.*(?:ถึง|ลงรับ|รอตรวจ|ได้รับ|ไม่ผ่าน)|คิว|รอบประชุม|ตัดรอบ|หัก.*(?:เงินเดือน|ชำระ).*(?:ไม่ลด|ไม่ขึ้น|ไม่ตัด|ยังไม่)|(?:โอน|ฝาก).*ยอด.*(?:ไม่ขึ้น|ยังไม่)|(?:เช็ค|เช็ก|ตรวจ|ดู).*(?:ยอด|หุ้น|หนี้|เงินฝาก|ค้ำประกันใคร|ค้ำใคร))/.test(q);
