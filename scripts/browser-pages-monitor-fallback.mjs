@@ -15,7 +15,7 @@ let server;
 if (!prodUrl) {
   const files = {
     '/': [site + '/index.html', 'text/html; charset=utf-8'],
-    ['/' + monitorPath]: [site + '/' + monitorPath, 'application/json'],
+    ['/' + monitorPath]: [snapshot, 'application/json'],
   };
   server = http.createServer((req, res) => {
     const file = files[new URL(req.url, 'http://localhost').pathname];
@@ -24,7 +24,7 @@ if (!prodUrl) {
       return;
     }
     res.setHeader('Content-Type', file[1]);
-    res.end(fs.readFileSync(file[0]));
+    res.end(Buffer.isBuffer(file[0]) ? file[0] : fs.readFileSync(file[0]));
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 }
