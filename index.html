@@ -214,7 +214,7 @@ body{margin:0;background:linear-gradient(180deg,#fffdf7 0,#f6f8f3 48%,#eef5ef 10
   const clone=x=>JSON.parse(JSON.stringify(x));
   const special=['qualityOfLife','specialHousing','redeemMortgage'];
   const debtRules={debtRestructuringLoanCurrent:'debtRestructuringLoan',guarantorDebtLoanCurrent:'guarantorDebtLoan'};
-  const all=[...Object.values(debtRules),'ordinaryLoan','emergencyLoan',...special,'educationLoan','disasterLoan','shareBackedLoan','shares','deposits','welfare','membership','resignation','guarantor','dividendPatronage','interest'];
+  const all=[...Object.values(debtRules),'ordinaryLoan','emergencyLoan',...special,'educationLoan','disasterLoan','shareBackedLoan','shares','deposits','employerRemuneration','welfare','membership','resignation','guarantor','dividendPatronage','interest'];
   function isShareBackedLoan(text=''){
     if(/ไม่เกินทุนเรือนหุ้น|กู้(?:เงิน)?(?:สามัญ)?(?:เท่า|ตาม)?(?:ทุนเรือน)?หุ้น/.test(text))return true;
     if(/ฉุกเฉิน|พักผ่อน|ท่องเที่ยว|เคหะ|กู้บ้าน|ไถ่ถอน|คุณภาพชีวิต|รวมหนี้|ภัยพิบัติ|การศึกษา/.test(text))return false;
@@ -244,6 +244,8 @@ body{margin:0;background:linear-gradient(180deg,#fffdf7 0,#f6f8f3 48%,#eef5ef 10
   function domains(text=''){
     const debtProduct=debtLoanProduct(text);if(debtProduct)return [debtRules[debtProduct],...(/ดอกเบี้ย/.test(text)?['interest']:[])];
     if(isShareBackedLoan(text))return ['shareBackedLoan',...(/ดอกเบี้ย/.test(text)?['interest']:[])];
+    // Employer-agency remuneration is a separate administrative payment domain, not member share/loan rules.
+    if(/เงินสมนาคุณหน่วยงานต้นสังกัด/.test(text))return ['employerRemuneration'];
     const d=[];const add=x=>{if(!d.includes(x))d.push(x);};
     if(/หุ้น|ทุนเรือน/.test(text))add('shares');
     if(/เงินฝาก|รับฝาก|ออมทรัพย์|ฝากพิเศษ|สมาคม.*ฝากเงิน/.test(text))add('deposits');
@@ -326,6 +328,8 @@ body{margin:0;background:linear-gradient(180deg,#fffdf7 0,#f6f8f3 48%,#eef5ef 10
   }
   function documentScope(doc,text=''){
     const declared=[...new Set([...(doc.affects||[]),...(doc.affectedRuleIds||[]).map(x=>debtRules[x]).filter(Boolean),...((doc.affectedRuleIds||[]).includes('shareBackedLoanCurrent')?['shareBackedLoan']:[])])];
+    // Legacy monitor snapshots may carry an over-broad inferred `affects` list. Until a human has reviewed an explicit rule linkage, classify this document only in its own domain.
+    if(/เงินสมนาคุณหน่วยงานต้นสังกัด/.test(doc.title||'')&&doc.metadataReview?.scopeReviewed!==true&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length)return ['employerRemuneration'];
     // Welfare documents from the combined official index are scoped to their own benefit.
     // General welfare forms affect document/procedure questions, not entitlement amounts.
     const welfareScopes=[
