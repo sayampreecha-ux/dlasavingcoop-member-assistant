@@ -119,7 +119,8 @@
         "welfare",
         "deposits",
         "dividendPatronage",
-        "interest"
+        "interest",
+        "employerRemuneration"
       ],
       "lastSuccessfulCheck": "2026-10-09T00:35:49.849Z",
       "fingerprint": "dedb9075f1fa3d04229bbc0e99529f9e684afe9730e5f3646faeeb5e176166df",
