@@ -76,6 +76,8 @@ export function ingest(registry,monitor,links,now,{baseline=false}={}){
  for(const doc of links){
   const known=registry.documents.find(x=>F.canonical(x.originalUrl)===doc.originalUrl);
   if(known){
+   // Repair legacy inferred scope for employer-remuneration records unless a human reviewed explicit rule links.
+   if(/เงินสมนาคุณหน่วยงานต้นสังกัด/.test(doc.title||'')&&known.metadataReview?.scopeReviewed!==true&&!(known.affectedRuleIds||[]).length&&!(known.conflictsWithDocumentIds||[]).length){known.affects=[...doc.affects];known.scopeStatus=doc.scopeStatus;}
    known.indexFingerprints=known.indexFingerprints||{};
    const previous=known.indexFingerprints[monitor.id];
    if(previous&&previous!==doc.fingerprint&&F.primary(doc)){
