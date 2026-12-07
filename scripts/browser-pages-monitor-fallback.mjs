@@ -48,9 +48,13 @@ try {
     await page.evaluate(() => refreshOfficialMonitor());
     assert.equal(await page.evaluate(() => COOP_APP.getSourceRegistry().lastSyncAt), monitor.lastSyncAt);
 
+    const shareScope = await page.evaluate(() => COOP_APP.freshnessStatus('ซื้อหุ้นเพิ่มรายเดือน'));
+    assert.equal(shareScope.allowed, true, 'Employer remuneration notice must not lock member share questions');
+    const remunerationScope = await page.evaluate(() => COOP_APP.freshnessStatus('เงินสมนาคุณหน่วยงานต้นสังกัดสมาชิก'));
+    assert.equal(remunerationScope.reason, 'PENDING_DOCUMENT', 'The notice must retain its own pending evidence lock');
+
     const cases = [
       ['ซื้อหุ้นเพิ่มรายเดือน', /5,000 หุ้นต่อเดือน/],
-      ['เงินสมนาคุณหน่วยงานต้นสังกัดสมาชิก', /พบเอกสารทางการเรื่อง/],
       ['กู้หุ้นวงเงินเท่าไร', /90%/],
       ['กู้ปรับโครงสร้างหนี้ ใช้เอกสารอะไร', /ย้อนหลัง 1 เดือน/],
       ['กู้ในฐานะผู้ค้ำประกัน ใช้เอกสารอะไร', /ย้อนหลัง 3 เดือน/],
