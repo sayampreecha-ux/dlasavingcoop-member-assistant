@@ -8,7 +8,7 @@ const monitorPath = 'data/official-source-monitor.json';
 const site = process.argv[2] || '_site';
 const monitor = JSON.parse(fs.readFileSync(site + '/' + monitorPath, 'utf8'));
 // Deliberately inject a legacy contaminated pending notice to prove runtime scope isolation.
-monitor.documents.push({ id: 'fixture-employer-remuneration', title: '[ประกาศ] การจ่ายเงินสมนาคุณหน่วยงานต้นสังกัดสมาชิก ประจำปี 2569', affects: ['shares', 'ordinaryLoan', 'emergencyLoan', 'deposits', 'dividendPatronage', 'interest'], status: 'PENDING', mayAffectRules: true });
+monitor.documents.push({ id: 'fixture-employer-remuneration', title: '[ประกาศ] การจ่ายเงินสมนาคุณหน่วยงานต้นสังกัดสมาชิก ประจำปี 2569', type: 'ANNOUNCEMENT', originalUrl: 'https://www.dlasavingcoop.com/show.php?No=4975', officialIndexUrl: 'https://www.dlasavingcoop.com/list.php?Category=notice', linkVerified: true, affects: ['shares', 'ordinaryLoan', 'emergencyLoan', 'deposits', 'dividendPatronage', 'interest'], status: 'PENDING', mayAffectRules: true });
 const snapshot = Buffer.from(JSON.stringify(monitor));
 const prodUrl = process.env.MEMBER_APP_URL;
 let server;
