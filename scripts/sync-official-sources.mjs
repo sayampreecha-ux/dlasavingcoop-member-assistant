@@ -91,7 +91,7 @@ export function ingest(registry,monitor,links,now,{baseline=false}={}){
    doc.lastCheckedAt=now;
    // First inventory distinguishes previously unencoded documents from newly observed publications.
    if(baseline){doc.mayAffectRules=false;doc.pendingReason='BASELINE_INVENTORY_NOT_RULE_PROMOTION';}
-   else if(doc.mayAffectRules){doc.pendingReason='NEW_OFFICIAL_DOCUMENT';if(!doc.affects.length)doc.affects=[...monitor.domains];changes.push(doc.id);}
+   else if(doc.mayAffectRules){doc.pendingReason='NEW_OFFICIAL_DOCUMENT';changes.push(doc.id);}
    registry.documents.push(doc);
   }
  }
