@@ -6,8 +6,10 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const monitorPath = 'data/official-source-monitor.json';
 const site = process.argv[2] || '_site';
-const snapshot = fs.readFileSync(site + '/' + monitorPath);
-const monitor = JSON.parse(snapshot);
+const monitor = JSON.parse(fs.readFileSync(site + '/' + monitorPath, 'utf8'));
+// Deliberately inject a legacy contaminated pending notice to prove runtime scope isolation.
+monitor.documents.push({ id: 'fixture-employer-remuneration', title: '[ประกาศ] การจ่ายเงินสมนาคุณหน่วยงานต้นสังกัดสมาชิก ประจำปี 2569', affects: ['shares', 'ordinaryLoan', 'emergencyLoan', 'deposits', 'dividendPatronage', 'interest'], status: 'PENDING', mayAffectRules: true });
+const snapshot = Buffer.from(JSON.stringify(monitor));
 const prodUrl = process.env.MEMBER_APP_URL;
 let server;
 if (!prodUrl) {
@@ -48,6 +50,7 @@ try {
 
     const cases = [
       ['ซื้อหุ้นเพิ่มรายเดือน', /5,000 หุ้นต่อเดือน/],
+      ['เงินสมนาคุณหน่วยงานต้นสังกัดสมาชิก', /พบเอกสารทางการเรื่อง/],
       ['กู้หุ้นวงเงินเท่าไร', /90%/],
       ['กู้ปรับโครงสร้างหนี้ ใช้เอกสารอะไร', /ย้อนหลัง 1 เดือน/],
       ['กู้ในฐานะผู้ค้ำประกัน ใช้เอกสารอะไร', /ย้อนหลัง 3 เดือน/],
