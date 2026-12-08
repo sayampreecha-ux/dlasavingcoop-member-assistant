@@ -1,9 +1,24 @@
 {
-  "checkedAt": "2026-12-08T02:17:41.445Z",
-  "processed": 0,
-  "unchanged": 8,
-  "changes": [],
-  "impactedDomains": [],
+  "checkedAt": "2026-12-08T23:37:45.659Z",
+  "processed": 1,
+  "unchanged": 7,
+  "changes": [
+    "doc-1e195fe5342f88ab5707"
+  ],
+  "impactedDomains": [
+    "shares",
+    "membership",
+    "resignation",
+    "ordinaryLoan",
+    "emergencyLoan",
+    "qualityOfLife",
+    "specialHousing",
+    "redeemMortgage",
+    "welfare",
+    "deposits",
+    "dividendPatronage",
+    "interest"
+  ],
   "errors": [
     {
       "document": "doc-ae58b7e1deb33c8a092f",
