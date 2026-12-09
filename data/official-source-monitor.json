@@ -5340,29 +5340,18 @@
       "effectiveDate": null,
       "version": null,
       "amendment": null,
-      "affects": [
-        "ordinaryLoan",
-        "emergencyLoan",
-        "qualityOfLife",
-        "specialHousing",
-        "redeemMortgage",
-        "shares",
-        "deposits",
-        "welfare",
-        "membership",
-        "resignation",
-        "dividendPatronage",
-        "interest"
-      ],
+      "affects": [],
       "status": "PENDING",
       "lastCheckedAt": "2026-12-08T23:37:45.659Z",
-      "mayAffectRules": true,
+      "mayAffectRules": false,
       "fingerprint": "e55219aab7c4c285252f13f8a769d49cbe86a1d388224790fa1417c7683051c6",
       "indexFingerprints": {
         "notices": "e55219aab7c4c285252f13f8a769d49cbe86a1d388224790fa1417c7683051c6"
       },
-      "pendingReason": "NEW_OFFICIAL_DOCUMENT",
-      "removedNonGoverningBaseline": false
+      "pendingReason": "UNSCOPED_NEW_DOCUMENT_REQUIRES_HUMAN_CLASSIFICATION",
+      "removedNonGoverningBaseline": false,
+      "scopeReviewRequired": true,
+      "scopeReviewStatus": "NOT_REVIEWED"
     },
     {
       "id": "doc-acf9a3839ef540bdef7b",
@@ -5617,29 +5606,18 @@
       "effectiveDate": null,
       "version": null,
       "amendment": null,
-      "affects": [
-        "ordinaryLoan",
-        "emergencyLoan",
-        "qualityOfLife",
-        "specialHousing",
-        "redeemMortgage",
-        "shares",
-        "deposits",
-        "welfare",
-        "membership",
-        "resignation",
-        "dividendPatronage",
-        "interest"
-      ],
+      "affects": [],
       "status": "PENDING",
       "lastCheckedAt": "2026-12-08T23:37:45.659Z",
-      "mayAffectRules": true,
+      "mayAffectRules": false,
       "fingerprint": "f5ba0b5b1aec60b9f38224338c404af59788515c5583713d296a1f77f9410f34",
       "indexFingerprints": {
         "notices": "f5ba0b5b1aec60b9f38224338c404af59788515c5583713d296a1f77f9410f34"
       },
-      "pendingReason": "NEW_OFFICIAL_DOCUMENT",
-      "removedNonGoverningBaseline": false
+      "pendingReason": "UNSCOPED_NEW_DOCUMENT_REQUIRES_HUMAN_CLASSIFICATION",
+      "removedNonGoverningBaseline": false,
+      "scopeReviewRequired": true,
+      "scopeReviewStatus": "NOT_REVIEWED"
     },
     {
       "id": "doc-11cb7905e014a6ebd26e",
@@ -6130,28 +6108,17 @@
       "effectiveDate": null,
       "version": null,
       "amendment": null,
-      "affects": [
-        "shares",
-        "membership",
-        "resignation",
-        "ordinaryLoan",
-        "emergencyLoan",
-        "qualityOfLife",
-        "specialHousing",
-        "redeemMortgage",
-        "welfare",
-        "deposits",
-        "dividendPatronage",
-        "interest"
-      ],
+      "affects": [],
       "status": "PENDING",
       "lastCheckedAt": "2026-12-08T23:37:45.659Z",
-      "mayAffectRules": true,
+      "mayAffectRules": false,
       "fingerprint": "01dca5f8e192bc53bf90f044a2d34aa9ba10780c5c61fdbbc7aa27970832fa8d",
       "indexFingerprints": {
         "notices": "01dca5f8e192bc53bf90f044a2d34aa9ba10780c5c61fdbbc7aa27970832fa8d"
       },
-      "pendingReason": "NEW_OFFICIAL_DOCUMENT"
+      "pendingReason": "UNSCOPED_NEW_DOCUMENT_REQUIRES_HUMAN_CLASSIFICATION",
+      "scopeReviewRequired": true,
+      "scopeReviewStatus": "NOT_REVIEWED"
     }
   ],
   "ruleVersions": [
