@@ -144,8 +144,16 @@
     if(debtProduct&&(doc.affectedRuleIds||[]).includes(debtProduct))return declared;
     if(doc.metadataReview?.documentRole==='APPLICATION_FORM'&&declared.includes('shareBackedLoan')&&!/เอกสาร|หลักฐาน|แบบ|ยื่น|ขั้นตอน/.test(text))return [];
     if(isShareBackedLoan(text)&&/ไม่เกินทุนเรือนหุ้น/.test(doc.title||''))return [...new Set([...declared,'shareBackedLoan'])];
-    // Administrative selection results are discovery records, not evidence that
-    // every member rule changed. Preserve PENDING; explicit rule/conflict links win.
+    // Scope newly published administrative notices to the actual subject.
+    // The appraisal-company selection can affect property-collateral procedures only.
+    // The selected-appraiser notice is an administrative vendor list, not a change to loan eligibility or cost rules.
+    // Keep it discoverable as a notice; the signed loan rules already require a cooperative-approved appraiser.
+    if(/ผลการคัดเลือกบริษัทประเมินหลักทรัพย์/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length)return [];
+    // Employer-agency remuneration is a separate annual payment, not a loan/share/deposit rule.
+    if(/การจ่ายเงินสมนาคุณหน่วยงานต้นสังกัด/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length)return [];
+    // Dividend/patronage payment guidance governs payment routing only, not share-capital or loan rules.
+    if(/กำหนดแนวทางการจ่ายเงินปันผลหุ้นและเงินเฉลี่ยคืน/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length)return ['dividendPatronage'];
+    // Other administrative selection results are discovery records, not evidence that every member rule changed.
     if(/ผลการ(?:คัดเลือก|จัดซื้อ|จัดจ้าง|ประกวดราคา).*บริษัท/.test(doc.title||'')&&!(doc.affectedRuleIds||[]).length&&!(doc.conflictsWithDocumentIds||[]).length&&!/แก้ไข.*(?:ระเบียบ|หลักเกณฑ์)|เปลี่ยน.*(?:สิทธิ|เงื่อนไข)/.test(doc.title||''))return [];
 
     // The depositor, not the word "deposit", determines this regulation's scope.
@@ -161,7 +169,8 @@
     if(/เพื่อปรับโครงสร้างหนี้/.test(doc.title||'')&&(!/กู้[^\n]{0,25}(?:ปรับโครงสร้างหนี้|รีไฟแนนซ์|refinance)/i.test(text)||/เคยปรับ|ปรับโครงสร้างหนี้(?:แล้ว|มา)|หลัง(?:จาก)?ปรับ/.test(text)))return [];
     if(/ไม่เกินทุนเรือนหุ้น/.test(doc.title||'')&&!isShareBackedLoan(text)&&!/ไม่เกิน.*เงินฝาก/.test(text))return [];
     if(/ชำระหนี้สหกรณ์ในฐานะผู้ค้ำ/.test(doc.title||'')&&!/ชำระ.*(?:ฐานะผู้ค้ำ|แทนผู้กู้)|ผู้ค้ำ.*(?:ชำระ|ถูกเรียก|จ่ายแทน)/.test(text))return [];
-    if(/อัตราดอกเบี้ยเงินกู้/.test(doc.title||''))return declared.filter(x=>x==='interest');
+    // A leisure-loan rate notice must not stale ordinary, quality-of-life, housing or mortgage rates.
+    if(/อัตราดอกเบี้ยเงินกู้.*พักผ่อน/.test(doc.title||''))return /พักผ่อน|ท่องเที่ยว/.test(text)?declared.filter(x=>x==='ordinaryLoan'||x==='interest'):[];
     return scope;
   }
   function removedArchiveHasCurrentEvidence(registry,doc,ds,date){
@@ -201,7 +210,11 @@
     const primaryBytesVerified=Boolean(pending?.contentHash&&pending?.lastContentCheck&&!pending?.contentError);
     const url=primaryBytesVerified?(pending?.originalUrl||pending?.officialIndexUrl||result.sources?.[0]?.url||registry.monitors[0].url):(pending?.officialIndexUrl||pending?.originalUrl||result.sources?.[0]?.url||registry.monitors[0].url);
     const message=result.reason==='PENDING_DOCUMENT'?'พบเอกสารทางการเรื่อง '+title+' ที่อาจเปลี่ยนเงื่อนไขเรื่องนี้ กำลังยืนยันผลกระทบครับ จึงยังใช้ตัวเลขหรือเงื่อนไขเดิมฟันธงไม่ได้':'ยังยืนยันกฎที่มีผลในช่วงเวลาที่ถามไม่ได้ครับ กรุณาตรวจหลักเกณฑ์ทางการหรือให้เจ้าหน้าที่ตรวจฉบับที่ใช้กับกรณีนี้';
-    return {intent:'freshness_evidence_lock',answer:message+' โปรดตรวจวันที่มีผลและข้อที่เกี่ยวข้องจากเอกสารต้นฉบับ หรือให้เจ้าหน้าที่ตรวจหลักเกณฑ์สำหรับคำถามนี้ โดยไม่ส่งรหัสผ่าน OTP หรือ PIN',status:'ต้องยืนยันหลักฐาน',decision:'EVIDENCE_LOCK',evidenceState:result.reason,answerClass:'CURRENT_RULE',details:[title,'ตรวจวันที่มีผลและข้อที่แก้ไขก่อนประเมินสิทธิสมาชิก'],actions:[['ตรวจเอกสารต้นฉบับ',url],['ติดต่อเจ้าหน้าที่','https://www.dlasavingcoop.com/show.php?Category=contact'],...(pending?.officialIndexUrl&&pending.officialIndexUrl!==url?[['หน้าที่เผยแพร่ต้นฉบับ',pending.officialIndexUrl]]:[])],sources:[{title,url}],freshness:result};
+    // Preserve the identified product domain while keeping the evidence lock in force.
+    const domainByScope={ordinaryLoan:'ordinaryLoanCurrent',emergencyLoan:'emergencyLoanCurrent',qualityOfLife:'qualityOfLifeCurrent',specialHousing:'specialHousingCurrent',redeemMortgage:'redeemMortgageCurrent',educationLoan:'education',disasterLoan:'disaster',disaster:'disaster',shareBackedLoan:'shareBackedLoanCurrent'};
+    const productScopes=(result.domains||[]).filter(scope=>Object.prototype.hasOwnProperty.call(domainByScope,scope));
+    const lockedDomain=productScopes.length===1?domainByScope[productScopes[0]]:undefined;
+    return {intent:'freshness_evidence_lock',...(lockedDomain?{domain:lockedDomain}:{}),answer:message+' โปรดตรวจวันที่มีผลและข้อที่เกี่ยวข้องจากเอกสารต้นฉบับ หรือให้เจ้าหน้าที่ตรวจหลักเกณฑ์สำหรับคำถามนี้ โดยไม่ส่งรหัสผ่าน OTP หรือ PIN',status:'ต้องยืนยันหลักฐาน',decision:'EVIDENCE_LOCK',evidenceState:result.reason,answerClass:'CURRENT_RULE',details:[title,'ตรวจวันที่มีผลและข้อที่แก้ไขก่อนประเมินสิทธิสมาชิก'],actions:[['ตรวจเอกสารต้นฉบับ',url],['ติดต่อเจ้าหน้าที่','https://www.dlasavingcoop.com/show.php?Category=contact'],...(pending?.officialIndexUrl&&pending.officialIndexUrl!==url?[['หน้าที่เผยแพร่ต้นฉบับ',pending.officialIndexUrl]]:[])],sources:[{title,url}],freshness:result};
   }
   // A monitor snapshot can only add locks/check timestamps; it cannot supply answer values or promote rules.
   function mergeMonitor(base,snapshot){
