@@ -40,7 +40,7 @@ try {
     const received = page.waitForResponse(fallbackUrl);
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     const response = await received;
-    assert.ok(remoteAborted, 'GitHub Raw must be unavailable in this scenario');
+    assert.equal(remoteAborted, false, 'the same-origin Pages monitor must be preferred; GitHub Raw must not be needed when Pages serves the snapshot');
     assert.ok(response.ok(), 'Could not load the Pages monitor');
     assert.ok((await response.body()).equals(snapshot), 'Pages served a different monitor snapshot');
     await page.evaluate(() => refreshOfficialMonitor());
