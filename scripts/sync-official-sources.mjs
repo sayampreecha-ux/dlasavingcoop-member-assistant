@@ -10,6 +10,19 @@ import F from './official-freshness.js';
 // Bounded headroom for larger official PDFs; never treat HTML/login responses as evidence.
 export const MAX_OFFICIAL_BYTES=32*1024*1024;
 export const hash=x=>crypto.createHash('sha256').update(x).digest('hex');
+export function normalizeLegacyUnscopedDocuments(registry){
+ for(const doc of registry.documents||[]){
+  const monitor=(registry.monitors||[]).find(m=>F.canonical(m.url)===F.canonical(doc.officialIndexUrl));
+  const domains=monitor?.domains||[];
+  const legacyBroadFallback=doc.status==='PENDING'&&doc.mayAffectRules===true&&doc.pendingReason==='NEW_OFFICIAL_DOCUMENT'&&F.domains(doc.title||'').length===0&&domains.length>0&&(doc.affects||[]).length===domains.length&&domains.every(domain=>(doc.affects||[]).includes(domain));
+  if(legacyBroadFallback){
+   doc.affects=[];doc.mayAffectRules=false;
+   doc.pendingReason='UNSCOPED_NEW_DOCUMENT_REQUIRES_HUMAN_CLASSIFICATION';
+   doc.scopeReviewRequired=true;doc.scopeReviewStatus='NOT_REVIEWED';
+  }
+ }
+ return registry;
+}
 // Curl honors the execution host's HTTPS proxy. CI can use native fetch; no credentials are read.
 export async function curlFetch(url,options={}){
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'official-sync-'));
@@ -91,14 +104,14 @@ export function ingest(registry,monitor,links,now,{baseline=false}={}){
    doc.lastCheckedAt=now;
    // First inventory distinguishes previously unencoded documents from newly observed publications.
    if(baseline){doc.mayAffectRules=false;doc.pendingReason='BASELINE_INVENTORY_NOT_RULE_PROMOTION';}
-   else if(doc.mayAffectRules){doc.pendingReason='NEW_OFFICIAL_DOCUMENT';if(!doc.affects.length)doc.affects=[...monitor.domains];changes.push(doc.id);}
+   else if(doc.mayAffectRules){if(!doc.affects.length){doc.mayAffectRules=false;doc.pendingReason='UNSCOPED_NEW_DOCUMENT_REQUIRES_HUMAN_CLASSIFICATION';doc.scopeReviewRequired=true;doc.scopeReviewStatus='NOT_REVIEWED';}else{doc.pendingReason='NEW_OFFICIAL_DOCUMENT';changes.push(doc.id);}}
    registry.documents.push(doc);
   }
  }
  return changes;
 }
 export async function sync(registry,{fetcher=fetch,now=new Date().toISOString(),maxDocumentChecks=8,baseline=false}={}){
- const next=F.clone(registry),changes=[],errors=[];let unchanged=0,processed=0;
+ const next=normalizeLegacyUnscopedDocuments(F.clone(registry)),changes=[],errors=[];let unchanged=0,processed=0;
  for(const monitor of next.monitors){
   try{
    const resource=await fetchResource(monitor.url,{fetcher,headers:{...(monitor.etag?{'if-none-match':monitor.etag}:{}),...(monitor.lastModified?{'if-modified-since':monitor.lastModified}:{})}});

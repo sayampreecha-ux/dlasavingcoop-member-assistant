@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import F from './official-freshness.js';
+import {normalizeLegacyUnscopedDocuments} from './sync-official-sources.mjs';
 const path=new URL('../data/official-source-registry.json',import.meta.url),base=JSON.parse(fs.readFileSync(path,'utf8')),prior=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 const merged=F.mergeMonitor(base,prior);
+normalizeLegacyUnscopedDocuments(merged);
 // Retain the bounded fetch cache, including baseline inventory, but never import ruleVersions.
 for(const doc of prior.documents){
  const known=merged.documents.find(d=>F.canonical(d.originalUrl)===F.canonical(doc.originalUrl));
