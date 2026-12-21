@@ -1170,7 +1170,10 @@ globalThis.OFFICIAL_SOURCE_REGISTRY={"schemaVersion":"1.0","policy":{"maxIndexAg
       otherCoopDebt:['ปัจจุบันเป็นผู้กู้ที่มีหนี้กับสหกรณ์อื่นอยู่หรือไม่ครับ?',['ไม่มี','มี']],
       collateralValue:['อสังหาริมทรัพย์ที่จะใช้เป็นหลักประกันมีราคาประเมินประมาณเท่าไรครับ?',['3,000,000 บาท','5,000,000 บาท','7,000,000 บาท']]
     };
-    return prompts[fact]||['ขอข้อมูลเพิ่มเติมครับ',[]];
+    const prompt=prompts[fact]||['ขอข้อมูลเพิ่มเติมครับ',[]];
+    // Keep the selected welfare topic visible while collecting eligibility facts.
+    const title=WELFARE_FLOWS[kind]?.title;
+    return [title?title+' — '+prompt[0]:prompt[0],prompt[1]];
   }
 
   function nextFact(flowId,facts){
