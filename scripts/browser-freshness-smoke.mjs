@@ -19,7 +19,15 @@ try{
   if(process.env.MEMBER_MONITOR_FIXTURE)await setLocalReviewedClock(page,url);await page.goto(url,{waitUntil:'domcontentloaded'});
   const ask=async q=>{await page.locator('#homeBtn').click();await page.locator('#q').fill(q);await page.locator('#q').press('Enter');await page.waitForFunction(()=>!!document.querySelector('#out .body')?.textContent);return page.locator('#out .body').textContent();};
   assert.match(await ask('ตอนนี้กู้สามัญผ่อนได้กี่งวด'),/240 งวด/);pass++;
-  assert.match(await ask('กู้ฉุกเฉิน ณ วันที่ 30 กันยายน 2569 ต้องเป็นสมาชิกกี่เดือน'),/6 เดือน/);pass++;
+  const emergencyMembershipAnswer=await ask('กู้ฉุกเฉิน ณ วันที่ 30 กันยายน 2569 ต้องเป็นสมาชิกกี่เดือน');
+  // A live pending amendment must remain Evidence-Locked; only a reviewed snapshot may assert the historical rule.
+  if(/พบเอกสารทางการ/.test(emergencyMembershipAnswer)){
+   assert.match(emergencyMembershipAnswer,/พบเอกสารทางการ[\\s\\S]*(?:ยืนยันผลกระทบ|ยังใช้)/);
+   assert.doesNotMatch(emergencyMembershipAnswer,/6 เดือน/);
+  }else{
+   assert.match(emergencyMembershipAnswer,/6 เดือน/);
+  }
+  pass++;
   assert.match(await ask('เงินเดือน 32,000 บาท ปัจจุบันต้องถือหุ้นเดือนละเท่าไร'),/ประกาศอัตรา|ตาราง/);assert.doesNotMatch(await page.locator('#out .body').textContent(),/1,600|1600/);pass++;
   assert.match(await ask('สมาชิกเกษียณอายุราชการแล้วสามารถค้ำประกันเงินกู้ได้หรือไม่'),/ต้องตรวจ|ยืนยัน/);assert.ok(await page.locator('#out a[href*="contact"]').count());pass++;
   await ask('กรณีเพิ่มกู้เงินพัฒนาคุณภาพชีวิตมา สามารถกู้ฉุกเฉินต่อได้เลยไหม');
