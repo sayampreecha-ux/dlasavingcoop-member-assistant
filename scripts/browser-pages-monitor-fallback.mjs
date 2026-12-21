@@ -6,14 +6,16 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const monitorPath = 'data/official-source-monitor.json';
 const site = process.argv[2] || '_site';
-const snapshot = fs.readFileSync(site + '/' + monitorPath);
-const monitor = JSON.parse(snapshot);
+const monitor = JSON.parse(fs.readFileSync(site + '/' + monitorPath, 'utf8'));
+// Deliberately inject a legacy contaminated pending notice to prove runtime scope isolation.
+monitor.documents.push({ id: 'fixture-employer-remuneration', title: '[ประกาศ] การจ่ายเงินสมนาคุณหน่วยงานต้นสังกัดสมาชิก ประจำปี 2569', type: 'ANNOUNCEMENT', originalUrl: 'https://www.dlasavingcoop.com/show.php?No=4975', officialIndexUrl: 'https://www.dlasavingcoop.com/list.php?Category=notice', linkVerified: true, affects: ['shares', 'ordinaryLoan', 'emergencyLoan', 'deposits', 'dividendPatronage', 'interest'], status: 'PENDING', mayAffectRules: true });
+const snapshot = Buffer.from(JSON.stringify(monitor));
 const prodUrl = process.env.MEMBER_APP_URL;
 let server;
 if (!prodUrl) {
   const files = {
     '/': [site + '/index.html', 'text/html; charset=utf-8'],
-    ['/' + monitorPath]: [site + '/' + monitorPath, 'application/json'],
+    ['/' + monitorPath]: [snapshot, 'application/json'],
   };
   server = http.createServer((req, res) => {
     const file = files[new URL(req.url, 'http://localhost').pathname];
@@ -22,7 +24,7 @@ if (!prodUrl) {
       return;
     }
     res.setHeader('Content-Type', file[1]);
-    res.end(fs.readFileSync(file[0]));
+    res.end(Buffer.isBuffer(file[0]) ? file[0] : fs.readFileSync(file[0]));
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 }
@@ -45,6 +47,11 @@ try {
     assert.ok((await response.body()).equals(snapshot), 'Pages served a different monitor snapshot');
     await page.evaluate(() => refreshOfficialMonitor());
     assert.equal(await page.evaluate(() => COOP_APP.getSourceRegistry().lastSyncAt), monitor.lastSyncAt);
+
+    const shareScope = await page.evaluate(() => COOP_APP.freshnessStatus('ซื้อหุ้นเพิ่มรายเดือน'));
+    assert.equal(shareScope.allowed, true, 'Employer remuneration notice must not lock member share questions');
+    const remunerationScope = await page.evaluate(() => COOP_APP.freshnessStatus('เงินสมนาคุณหน่วยงานต้นสังกัดสมาชิก'));
+    assert.equal(remunerationScope.reason, 'PENDING_DOCUMENT', 'The notice must retain its own pending evidence lock');
 
     const cases = [
       ['ซื้อหุ้นเพิ่มรายเดือน', /5,000 หุ้นต่อเดือน/],

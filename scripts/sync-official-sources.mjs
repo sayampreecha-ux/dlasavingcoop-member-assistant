@@ -44,9 +44,9 @@ export function extractLinks(html,base){
   if(/^(?:คลิกที่นี่|คลิก|ดาวน์โหลด|อ่านต่อ)?$/.test(title)||title.length<5)title=strip(html.slice(start,m.index)).replace(/^\d+\.\s*/,'');
   if(!title||title.length>600)continue;
   title=title.slice(-500);
-  const type=classify(title),affects=F.domains(title);
+  const type=classify(title),affects=F.domains(title),scopeStatus=affects.length?'CLASSIFIED':'UNCLASSIFIED_PENDING_REVIEW';
   const year=title.match(/พ\.?\s*ศ\.?\s*(25\d{2})/),amendment=title.match(/ฉบับที่\s*(\d+)/);
-  const doc={id:'doc-'+hash(url).slice(0,20),title,type,originalUrl:url,officialIndexUrl:base,linkVerified:true,announcementDate:null,effectiveDate:null,version:year?year[1]:null,amendment:amendment?+amendment[1]:null,affects,status:'PENDING',lastCheckedAt:null,mayAffectRules:!['DISCOVERY','NEWS'].includes(type),fingerprint:hash(url+'\n'+title)};
+  const doc={id:'doc-'+hash(url).slice(0,20),title,type,originalUrl:url,officialIndexUrl:base,linkVerified:true,announcementDate:null,effectiveDate:null,version:year?year[1]:null,amendment:amendment?+amendment[1]:null,affects,scopeStatus,status:'PENDING',lastCheckedAt:null,mayAffectRules:!['DISCOVERY','NEWS'].includes(type),fingerprint:hash(url+'\n'+title)};
   if(!out.some(x=>x.originalUrl===url))out.push(doc);
  }
  // The notice index includes its full archive in one response. Only the newest 40 entries are tracked.
@@ -76,6 +76,8 @@ export function ingest(registry,monitor,links,now,{baseline=false}={}){
  for(const doc of links){
   const known=registry.documents.find(x=>F.canonical(x.originalUrl)===doc.originalUrl);
   if(known){
+   // Repair legacy inferred scope for employer-remuneration records unless a human reviewed explicit rule links.
+   if(/เงินสมนาคุณหน่วยงานต้นสังกัด/.test(doc.title||'')&&known.metadataReview?.scopeReviewed!==true&&!(known.affectedRuleIds||[]).length&&!(known.conflictsWithDocumentIds||[]).length){known.affects=[...doc.affects];known.scopeStatus=doc.scopeStatus;}
    known.indexFingerprints=known.indexFingerprints||{};
    const previous=known.indexFingerprints[monitor.id];
    if(previous&&previous!==doc.fingerprint&&F.primary(doc)){
@@ -91,7 +93,7 @@ export function ingest(registry,monitor,links,now,{baseline=false}={}){
    doc.lastCheckedAt=now;
    // First inventory distinguishes previously unencoded documents from newly observed publications.
    if(baseline){doc.mayAffectRules=false;doc.pendingReason='BASELINE_INVENTORY_NOT_RULE_PROMOTION';}
-   else if(doc.mayAffectRules){doc.pendingReason='NEW_OFFICIAL_DOCUMENT';if(!doc.affects.length)doc.affects=[...monitor.domains];changes.push(doc.id);}
+   else if(doc.mayAffectRules){doc.pendingReason='NEW_OFFICIAL_DOCUMENT';changes.push(doc.id);}
    registry.documents.push(doc);
   }
  }
