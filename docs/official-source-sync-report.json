@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-25T18:49:42.115Z",
+  "checkedAt": "2026-12-26T06:12:04.630Z",
   "processed": 0,
   "unchanged": 8,
   "changes": [],
@@ -15,7 +15,7 @@
     },
     {
       "document": "doc-b34482b0b36c4d291e88",
-      "error": "Attachment is not a PDF; login/HTML cannot verify evidence"
+      "error": "Command failed: curl --silent --show-error --max-time 25 --max-filesize 33554432 --dump-header /tmp/official-sync-58mkO5/headers --output /tmp/official-sync-58mkO5/body --header user-agent: DLASavingCoop-Official-Sync/1.0 --url https://drive.usercontent.google.com/download?id=11UxtE6JyMc9VUrUBzlFnHEPdVHCqBqg5&export=download\ncurl: (28) Operation timed out after 25002 milliseconds with 0 bytes received\n"
     },
     {
       "document": "doc-787ca12f33b15dda3b93",
