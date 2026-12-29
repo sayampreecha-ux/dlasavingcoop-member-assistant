@@ -247,7 +247,7 @@ body{margin:0;background:linear-gradient(180deg,#fffdf7 0,#f6f8f3 48%,#eef5ef 10
     const d=[];const add=x=>{if(!d.includes(x))d.push(x);};
     if(/หุ้น|ทุนเรือน/.test(text))add('shares');
     if(/เงินฝาก|รับฝาก|ออมทรัพย์|ฝากพิเศษ|สมาคม.*ฝากเงิน/.test(text))add('deposits');
-    if(/สวัสดิการ|คลอดบุตร|คลอดลูก|สมรส|แต่งงาน|เรียนจบ|สำเร็จการศึกษา|จบการศึกษา|แม่เสีย|พ่อเสีย|ทุนการศึกษา|สงเคราะห์|ศาสนกิจ|อุปสมบท|บวช|(?:สมาชิก|บุคคลในครอบครัว).*(?:เสียชีวิต|ถึงแก่กรรม)/.test(text)&&!/ฌาปนกิจ/.test(text))add('welfare');
+    if(/สวัสดิการ|คลอดบุตร|คลอดลูก|สมรส|แต่งงาน|เรียนจบ|สำเร็จการศึกษา|จบการศึกษา|แม่เสีย|พ่อเสีย|ทุนการศึกษา|ทุนส่งเสริมการศึกษา|ทุนบุตร|สงเคราะห์|ศาสนกิจ|อุปสมบท|บวช|(?:สมาชิก|บุคคลในครอบครัว).*(?:เสียชีวิต|ถึงแก่กรรม)/.test(text)&&!/ฌาปนกิจ/.test(text))add('welfare');
     if(/น้ำท่วม|อุทกภัย|ภัยพิบัติ|สาธารณภัย|ไฟไหม้/.test(text)&&!/กู้|ประกัน(?:ภัย|อัคคีภัย|ไฟไหม้)|กรมธรรม์/.test(text))add('welfare');
     if(/ฉุกเฉิน/.test(text))add('emergencyLoan');
     if(/การศึกษา|ค่าเทอม|ค่าเล่าเรียน/.test(text)&&/กู้/.test(text))add('educationLoan');
@@ -341,6 +341,11 @@ body{margin:0;background:linear-gradient(180deg,#fffdf7 0,#f6f8f3 48%,#eef5ef 10
       {title:/สำเร็จการศึกษา/,query:/สำเร็จการศึกษา|จบการศึกษา|เรียนจบ|รับปริญญา/},
       {title:/แบบฟอร์มขอรับเงินสวัสดิการต่างๆ|ตัวอย่าง.*แบบฟอร์มสวัสดิการต่างๆ/,query:/เอกสาร|แบบฟอร์ม|ยื่น|ขั้นตอน|ขอแบบ|ดาวน์โหลด/}
     ];
+    // A child-education scholarship notice is a welfare/education benefit, not a change to loans, shares, deposits or member status.
+    // Older monitor snapshots may carry a broad fallback scope; this title-specific scope safely narrows it.
+    if(/ทุนส่งเสริมการศึกษาของบุตรสมาชิก|ทุนการศึกษาบุตร/.test(doc.title||'')){
+      return /ทุนการศึกษา|ทุนส่งเสริมการศึกษา|ทุนบุตร/.test(text)?['welfare']:[];
+    }
     const scopedWelfare=welfareScopes.find(rule=>rule.title.test(doc.title||''));
     if(scopedWelfare&&!scopedWelfare.query.test(text))return [];
     // A dividend payment notice does not change share capital or loan eligibility rules.
