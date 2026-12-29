@@ -30,7 +30,7 @@ for(const q of ['สวัสดิการ','สวัสดิการมี
   assert.match(selected.result.answer,new RegExp(label),label+' topic must remain visible');
   assert.ok((selected.result.sources||[]).length>0,label+' must retain official source evidence');
   if(selected.result.decision==='NEED_INFO'){
-   assert.ok(selected.state?.flowId,label+' follow-up must preserve welfare flow context');
+   assert.ok(selected.result.flowId,label+' follow-up must preserve welfare flow context');
    const follow=app.conversationTurn('สมาชิกสามัญ',selected.state,{continuation:true});
    assert.equal(follow.result.flowId,selected.result.flowId,label+' follow-up flow must remain unchanged');
    assert.match(follow.result.answer,new RegExp(label),label+' follow-up must retain selected topic');
