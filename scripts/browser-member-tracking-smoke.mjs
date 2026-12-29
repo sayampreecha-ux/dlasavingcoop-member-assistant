@@ -27,7 +27,8 @@ try{for(const width of [390,430,1365,1920]){
  const actual=allLinks.filter(a=>/^https:\/\/www\.dlasavingcoop\.com\/show\.php\?No=\d+$/.test(a.href));
  const attachments=allLinks.filter(a=>/^https:\/\/drive\.google\.com\/file\/d\//.test(a.href));
  assert.equal(allLinks.length,actual.length+attachments.length,'unexpected non-official announcement or attachment link');
- assert.equal(attachments.length,actual.length,'each verified approval announcement retains its supporting document link');
+ const expectedDocuments=actual.map(a=>currentEvents.approvalIndex?.find(e=>e.directSourceUrl===a.href)?.documentUrl).filter(Boolean).sort();
+ assert.deepEqual(attachments.map(a=>a.href).sort(),expectedDocuments,'show every source-verified attachment that exists; do not invent attachments for notices without one');
  assert.ok(attachments.every(a=>a.title.includes('เปิดเอกสารที่แนบกับประกาศ')),'documents labelled correctly');
  assert.ok(actual.some(a=>a.href===expectedPreviously.directSourceUrl&&a.title.includes('เคยเป็นสมาชิก')),'current approved previous-member notice is displayed');
  assert.ok(actual.some(a=>a.href===expectedNew.directSourceUrl&&a.title.includes('ไม่เคยเป็นสมาชิก')),'current approved new-member notice is displayed');
