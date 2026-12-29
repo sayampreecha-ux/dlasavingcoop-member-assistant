@@ -25,16 +25,17 @@ for(const q of ['สวัสดิการ','สวัสดิการมี
  assert.ok(!t.result.actions.some(x=>/ฌาปนกิจ/.test(x[0])));
  for(const [label] of choices){
   const selected=app.conversationTurn(label,t.state,{continuation:true});
-  assert.equal(selected.result.intent,'welfare_topic_navigation',label);
-  assert.equal(selected.result.decision,'NAVIGATION_ONLY',label);
-  assert.equal(selected.result.requiredFact,'welfareKind',label);
-  assert.match(selected.result.answer,new RegExp(label));
-  assert.ok(selected.result.followups.some(x=>x.includes('มีสิทธิ')));
-  assert.ok(selected.result.actions.some(x=>x[1]&&/^https?:/.test(x[1])),label+' must expose an official source link');
-  const follow=app.conversationTurn(label+' มีสิทธิหรือไม่',selected.state,{continuation:true});
-  assert.ok(follow.result.answer.length>40,label+' eligibility follow-up must answer or evidence-lock');
-  assert.ok(['EVIDENCE_LOCK','NEED_INFO','VERIFIED_RULE','NEED_RULE_EXTRACTION'].includes(follow.result.decision)||String(follow.result.intent||'').startsWith('welfare_'),label+' must remain in welfare decision path');
-  assert.doesNotMatch(follow.result.answer,/เงินกู้ประเภทไหน|ต้องการสอบถามเงินกู้/,label+' wrong domain');
+  assert.ok(String(selected.result.intent||'').startsWith('welfare_')||selected.result.decision==='EVIDENCE_LOCK',label+' must enter the welfare answer path');
+  assert.notEqual(selected.result.decision,'NAVIGATION_ONLY',label+' must not return another navigation-only response');
+  assert.match(selected.result.answer,new RegExp(label),label+' topic must remain visible');
+  assert.ok((selected.result.sources||[]).length>0,label+' must retain official source evidence');
+  if(selected.result.decision==='NEED_INFO'){
+   assert.ok(selected.state?.flowId,label+' follow-up must preserve welfare flow context');
+   const follow=app.conversationTurn('สมาชิกสามัญ',selected.state,{continuation:true});
+   assert.equal(follow.result.flowId,selected.result.flowId,label+' follow-up flow must remain unchanged');
+   assert.match(follow.result.answer,new RegExp(label),label+' follow-up must retain selected topic');
+  }
+  assert.doesNotMatch(selected.result.answer,/เงินกู้ประเภทไหน|ต้องการสอบถามเงินกู้/,label+' wrong domain');
  }
  const scholarship=app.conversationTurn('ทุนการศึกษาบุตร',t.state,{continuation:true}).result;
  assert.ok(/scholarship|ทุน|การศึกษา/.test((scholarship.intent||'')+' '+(scholarship.answer||'')),'scholarship shortcut retained');
